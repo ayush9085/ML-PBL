@@ -1,0 +1,62 @@
+[
+  {
+    "Part_Serial": "CYL_0014",
+    "Tool_Wear_Index": 0.79,
+    "Initial_Feed_mm_min": 209.49,
+    "Prescribed_Feed_mm_min": 160.0,
+    "Initial_Speed_RPM": 3157.1,
+    "Prescribed_Speed_RPM": 2900.0,
+    "Initial_Quality_pct": 72.97,
+    "Prescribed_Quality_pct": 74.53,
+    "Quality_Gain_pct": 1.56,
+    "Initial_Conformal_Interval": [
+      70.64,
+      75.17
+    ],
+    "Optimal_Conformal_Interval": [
+      72.07,
+      76.6
+    ],
+    "Kinematic_Constraints_Met": true
+  },
+  {
+    "Part_Serial": "CYL_0188",
+    "Tool_Wear_Index": 0.135,
+    "Initial_Feed_mm_min": 185.88,
+    "Prescribed_Feed_mm_min": 196.0,
+    "Initial_Speed_RPM": 3195.5,
+    "Prescribed_Speed_RPM": 3300.0,
+    "Initial_Quality_pct": 90.45,
+    "Prescribed_Quality_pct": 90.65,
+    "Quality_Gain_pct": 0.21,
+    "Initial_Conformal_Interval": [
+      87.44,
+      91.97
+    ],
+    "Optimal_Conformal_Interval": [
+      88.24,
+      92.76
+    ],
+    "Kinematic_Constraints_Met": true
+  },
+  {
+    "Part_Serial": "CYL_0542",
+    "Tool_Wear_Index": 0.55,
+    "Initial_Feed_mm_min": 197.79,
+    "Prescribed_Feed_mm_min": 168.0,
+    "Initial_Speed_RPM": 3081.3,
+    "Prescribed_Speed_RPM": 2900.0,
+    "Initial_Quality_pct": 81.8,
+    "Prescribed_Quality_pct": 82.73,
+    "Quality_Gain_pct": 0.93,
+    "Initial_Conformal_Interval": [
+      79.4,
+      83.93
+    ],
+    "Optimal_Conformal_Interval": [
+      80.34,
+      84.87
+    ],
+    "Kinematic_Constraints_Met": true
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "nominal_sample_count": 109,
+  "nominal_coverage": 0.9083,
+  "nominal_mean_width": 5.414,
+  "shifted_sample_count": 61,
+  "shifted_coverage": 0.9508,
+  "shifted_mean_width": 6.085,
+  "interval_expansion_ratio": 1.12,
+  "ood_detection_roc_auc": 0.6505
+}

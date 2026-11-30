@@ -1,0 +1,47 @@
+[
+  {
+    "Configuration": "Tier 1: Raw Features + Linear Baseline (Ridge)",
+    "R2": 0.9152,
+    "MAE": 1.6264,
+    "RMSE": 2.0106,
+    "Coverage": "None",
+    "Causal_Control": "None",
+    "Prescriptive": "None"
+  },
+  {
+    "Configuration": "Tier 2: Raw Features + Gradient Boosting",
+    "R2": 0.9545,
+    "MAE": 1.1886,
+    "RMSE": 1.4726,
+    "Coverage": "None",
+    "Causal_Control": "None",
+    "Prescriptive": "None"
+  },
+  {
+    "Configuration": "Tier 3: Physics Features + Gradient Boosting",
+    "R2": 0.9549,
+    "MAE": 1.1861,
+    "RMSE": 1.4661,
+    "Coverage": "None",
+    "Causal_Control": "None",
+    "Prescriptive": "None"
+  },
+  {
+    "Configuration": "Tier 4: Physics Features + Stacking Super Learner",
+    "R2": 0.9573,
+    "MAE": 1.1351,
+    "RMSE": 1.4263,
+    "Coverage": "None",
+    "Causal_Control": "None",
+    "Prescriptive": "None"
+  },
+  {
+    "Configuration": "Tier 5: Physics + Stacking + Conformal UQ (90% Nominal)",
+    "R2": 0.9566,
+    "MAE": 1.1246,
+    "RMSE": 1.4382,
+    "Coverage": "89.41%",
+    "Causal_Control": "DoWhy SCM",
+    "Prescriptive": "Multi-Objective Grid"
+  }
+]

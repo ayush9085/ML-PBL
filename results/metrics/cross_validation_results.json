@@ -1,0 +1,38 @@
+[
+  {
+    "Model": "Linear Baseline (Ridge)",
+    "MAE_mean": 1.0579,
+    "MAE_std": 0.0503,
+    "RMSE_mean": 1.3411,
+    "RMSE_std": 0.0505,
+    "R2_mean": 0.9634,
+    "R2_std": 0.0039
+  },
+  {
+    "Model": "Random Forest",
+    "MAE_mean": 1.0362,
+    "MAE_std": 0.0814,
+    "RMSE_mean": 1.2928,
+    "RMSE_std": 0.0997,
+    "R2_mean": 0.9658,
+    "R2_std": 0.0063
+  },
+  {
+    "Model": "Gradient Boosting",
+    "MAE_mean": 1.056,
+    "MAE_std": 0.0736,
+    "RMSE_mean": 1.3234,
+    "RMSE_std": 0.0841,
+    "R2_mean": 0.9642,
+    "R2_std": 0.0057
+  },
+  {
+    "Model": "Stacking Super Learner",
+    "MAE_mean": 1.0231,
+    "MAE_std": 0.0759,
+    "RMSE_mean": 1.2747,
+    "RMSE_std": 0.0908,
+    "R2_mean": 0.9668,
+    "R2_std": 0.0057
+  }
+]

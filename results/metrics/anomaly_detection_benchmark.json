@@ -1,0 +1,67 @@
+[
+  {
+    "Algorithm": "Isolation Forest",
+    "AUROC": 0.5841,
+    "Precision": 0.5397,
+    "Recall": 0.2957,
+    "F1_Score": 0.382,
+    "FAR_pct": 20.71,
+    "FRR_pct": 70.43,
+    "True_Positives": 34,
+    "False_Positives": 29,
+    "True_Negatives": 111,
+    "False_Negatives": 81
+  },
+  {
+    "Algorithm": "One-Class SVM",
+    "AUROC": 0.9724,
+    "Precision": 0.98,
+    "Recall": 0.8522,
+    "F1_Score": 0.9116,
+    "FAR_pct": 1.43,
+    "FRR_pct": 14.78,
+    "True_Positives": 98,
+    "False_Positives": 2,
+    "True_Negatives": 138,
+    "False_Negatives": 17
+  },
+  {
+    "Algorithm": "Random Forest",
+    "AUROC": 0.995,
+    "Precision": 0.9646,
+    "Recall": 0.9478,
+    "F1_Score": 0.9561,
+    "FAR_pct": 2.86,
+    "FRR_pct": 5.22,
+    "True_Positives": 109,
+    "False_Positives": 4,
+    "True_Negatives": 136,
+    "False_Negatives": 6
+  },
+  {
+    "Algorithm": "Gradient Boosting",
+    "AUROC": 0.9949,
+    "Precision": 0.9646,
+    "Recall": 0.9478,
+    "F1_Score": 0.9561,
+    "FAR_pct": 2.86,
+    "FRR_pct": 5.22,
+    "True_Positives": 109,
+    "False_Positives": 4,
+    "True_Negatives": 136,
+    "False_Negatives": 6
+  },
+  {
+    "Algorithm": "Calibrated Ensemble",
+    "AUROC": 0.9878,
+    "Precision": 0.9735,
+    "Recall": 0.9565,
+    "F1_Score": 0.9649,
+    "FAR_pct": 2.14,
+    "FRR_pct": 4.35,
+    "True_Positives": 110,
+    "False_Positives": 3,
+    "True_Negatives": 137,
+    "False_Negatives": 5
+  }
+]

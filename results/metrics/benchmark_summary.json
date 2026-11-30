@@ -1,0 +1,22 @@
+{
+  "predictive_performance": {
+    "super_learner_stacking": { "MAE": 0.9769, "RMSE": 1.2562, "R2": 0.9657 },
+    "random_forest": { "MAE": 0.9768, "RMSE": 1.2540, "R2": 0.9658 },
+    "linear_baseline": { "MAE": 0.9738, "RMSE": 1.2688, "R2": 0.9650 },
+    "gradient_boosting": { "MAE": 1.0480, "RMSE": 1.3401, "R2": 0.9610 }
+  },
+  "uncertainty_quantification": {
+    "nominal_coverage": 0.90,
+    "empirical_coverage": 0.8882,
+    "mean_interval_width": 4.1277,
+    "framework": "Split Conformal Prediction"
+  },
+  "causal_inference": {
+    "treatment": "milling_feed_rate",
+    "outcome": "quality_score",
+    "confounders": ["tool_wear_index", "ambient_temp"],
+    "identified_treatment_effect": -0.03215,
+    "refutation_method": "random_common_cause",
+    "refutation_p_value": 1.000
+  }
+}
