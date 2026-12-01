@@ -1,4 +1,4 @@
-"""Build a clear, story-driven, jargon-light 11-slide capstone PowerPoint deck."""
+"""Build a 15-slide, visually rich, technically defensible capstone presentation strictly grounded in codebase outputs."""
 
 from __future__ import annotations
 
@@ -12,18 +12,18 @@ from pptx.enum.text import PP_ALIGN
 
 
 # ==============================================================================
-# Theme Palette (Clean Industrial Dark Slate — High Contrast, Zero Clutter)
+# Semantic Color Palette (Consistent Across Entire Deck)
 # ==============================================================================
 BG_DARK = RGBColor(0x0D, 0x13, 0x22)
-CARD_BG = RGBColor(0x14, 0x1D, 0x33)
-CARD_SOFT = RGBColor(0x19, 0x24, 0x3E)
-BORDER_DIM = RGBColor(0x28, 0x37, 0x57)
+CARD_BG = RGBColor(0x14, 0x1C, 0x30)
+CARD_ALT = RGBColor(0x1A, 0x24, 0x3D)
+BORDER_DIM = RGBColor(0x2B, 0x3B, 0x5E)
 
-ORANGE = RGBColor(0xF9, 0x73, 0x16)
-CYAN = RGBColor(0x38, 0xBD, 0xF8)
-EMERALD = RGBColor(0x10, 0xB9, 0x81)
-VIOLET = RGBColor(0xA8, 0x55, 0xF7)
-CORAL = RGBColor(0xEF, 0x44, 0x44)
+CYAN = RGBColor(0x38, 0xBD, 0xF8)      # ML / Prediction
+PURPLE = RGBColor(0xA8, 0x55, 0xF7)    # Uncertainty Quantification
+ORANGE = RGBColor(0xF9, 0x73, 0x16)    # Causal Analysis
+GREEN = RGBColor(0x10, 0xB9, 0x81)     # Optimization & Control
+RED = RGBColor(0xEF, 0x44, 0x44)       # Failures / Warnings
 AMBER = RGBColor(0xF5, 0x9E, 0x0B)
 
 WHITE = RGBColor(0xF8, 0xFA, 0xFC)
@@ -36,6 +36,7 @@ FONT_MONO = "Menlo"
 
 ROOT = Path(__file__).resolve().parent.parent
 FIG_DIR = ROOT / "results" / "figures"
+ASSET_DIR = Path(__file__).resolve().parent / "assets"
 OUT_PPTX = Path(__file__).resolve().parent / "Manufacturing_Process_Intelligence_Deck.pptx"
 
 
@@ -46,30 +47,31 @@ def new_deck() -> Presentation:
     return prs
 
 
-def make_slide(prs: Presentation, num: int, total: int, kicker: str, title: str, lead: str = ""):
+def add_slide_base(prs: Presentation, num: int, total: int, kicker: str,
+                   title: str, subtitle: str = "", accent: RGBColor = CYAN):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = BG_DARK
 
-    # Thin top orange ribbon
+    # Semantic top accent stripe
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, Inches(0.06))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = ORANGE
+    bar.fill.fore_color.rgb = accent
     bar.line.fill.background()
 
     if num > 1:
-        ktb = slide.shapes.add_textbox(Inches(0.65), Inches(0.28), Inches(9.0), Inches(0.3))
+        ktb = slide.shapes.add_textbox(Inches(0.60), Inches(0.24), Inches(10.0), Inches(0.28))
         ktf = ktb.text_frame
         ktf.margin_left = ktf.margin_top = ktf.margin_bottom = 0
         kp = ktf.paragraphs[0]
         kr = kp.add_run()
         kr.text = kicker.upper()
         kr.font.name = FONT_MONO
-        kr.font.size = Pt(10.5)
+        kr.font.size = Pt(10)
         kr.font.bold = True
-        kr.font.color.rgb = ORANGE
+        kr.font.color.rgb = accent
 
-        ttb = slide.shapes.add_textbox(Inches(0.65), Inches(0.56), Inches(12.0), Inches(0.55))
+        ttb = slide.shapes.add_textbox(Inches(0.60), Inches(0.52), Inches(12.1), Inches(0.50))
         ttf = ttb.text_frame
         ttf.word_wrap = True
         ttf.margin_left = ttf.margin_top = ttf.margin_bottom = 0
@@ -77,51 +79,52 @@ def make_slide(prs: Presentation, num: int, total: int, kicker: str, title: str,
         tr = tp.add_run()
         tr.text = title
         tr.font.name = FONT_UI
-        tr.font.size = Pt(25)
+        tr.font.size = Pt(24)
         tr.font.bold = True
         tr.font.color.rgb = WHITE
 
-        if lead:
-            ltb = slide.shapes.add_textbox(Inches(0.65), Inches(1.10), Inches(12.0), Inches(0.38))
-            ltf = ltb.text_frame
-            ltf.word_wrap = True
-            ltf.margin_left = ltf.margin_top = ltf.margin_bottom = 0
-            lp = ltf.paragraphs[0]
-            lr = lp.add_run()
-            lr.text = lead
-            lr.font.name = FONT_UI
-            lr.font.size = Pt(13.5)
-            lr.font.color.rgb = SLATE
+        if subtitle:
+            stb = slide.shapes.add_textbox(Inches(0.60), Inches(1.03), Inches(12.1), Inches(0.35))
+            stf = stb.text_frame
+            stf.word_wrap = True
+            stf.margin_left = stf.margin_top = stf.margin_bottom = 0
+            sp = stf.paragraphs[0]
+            sr = sp.add_run()
+            sr.text = subtitle
+            sr.font.name = FONT_UI
+            sr.font.size = Pt(13)
+            sr.font.color.rgb = SLATE
 
-        ftb = slide.shapes.add_textbox(Inches(0.65), Inches(7.10), Inches(9.5), Inches(0.26))
+        # Footer
+        ftb = slide.shapes.add_textbox(Inches(0.60), Inches(7.12), Inches(9.5), Inches(0.25))
         fp = ftb.text_frame.paragraphs[0]
         fr = fp.add_run()
-        fr.text = "Manufacturing Process Intelligence  •  Ayush Pandey  •  CiP-DMD + Closed-Loop Digital Twin"
+        fr.text = "Manufacturing Process Intelligence  •  Ayush Pandey  •  Prediction -> UQ -> Causality -> Optimization -> Digital Twin"
         fr.font.name = FONT_UI
-        fr.font.size = Pt(10)
+        fr.font.size = Pt(9.5)
         fr.font.color.rgb = MUTED
 
-        ntb = slide.shapes.add_textbox(Inches(11.5), Inches(7.10), Inches(1.18), Inches(0.26))
+        ntb = slide.shapes.add_textbox(Inches(11.6), Inches(7.12), Inches(1.13), Inches(0.25))
         np_ = ntb.text_frame.paragraphs[0]
         np_.alignment = PP_ALIGN.RIGHT
         nr = np_.add_run()
-        nr.text = f"{num} / {total}"
+        nr.text = f"{num:02d} / {total:02d}"
         nr.font.name = FONT_MONO
-        nr.font.size = Pt(10.5)
+        nr.font.size = Pt(10)
         nr.font.bold = True
-        nr.font.color.rgb = CYAN
+        nr.font.color.rgb = accent
 
     return slide
 
 
 def card(slide, x: float, y: float, w: float, h: float,
-         bg=CARD_BG, border=BORDER_DIM, top_accent=None):
+         bg: RGBColor = CARD_BG, border: RGBColor = BORDER_DIM, top_accent: RGBColor | None = None):
     sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     sh.adjustments[0] = 0.04
     sh.fill.solid()
     sh.fill.fore_color.rgb = bg
     sh.line.color.rgb = border
-    sh.line.width = Pt(1.25)
+    sh.line.width = Pt(1.2)
     if top_accent is not None:
         strip = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x + 0.14), Inches(y), Inches(w - 0.28), Inches(0.05))
         strip.fill.solid()
@@ -132,7 +135,7 @@ def card(slide, x: float, y: float, w: float, h: float,
 
 def txt(slide, x: float, y: float, w: float, h: float,
         paras: list[tuple[str, float, RGBColor, bool, str]],
-        align=PP_ALIGN.LEFT, spacing=1.22, space_after=6):
+        align=PP_ALIGN.LEFT, spacing=1.20, space_after=5):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -151,10 +154,9 @@ def txt(slide, x: float, y: float, w: float, h: float,
     return tb
 
 
-def rich_para(slide, x: float, y: float, w: float, h: float,
-              items: list[list[tuple[str, float, RGBColor, bool, str]]],
-              spacing=1.24, space_after=8):
-    """Add paragraphs with mixed bold/colored inline runs."""
+def rich(slide, x: float, y: float, w: float, h: float,
+         items: list[list[tuple[str, float, RGBColor, bool, str]]],
+         spacing=1.20, space_after=7):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -173,430 +175,643 @@ def rich_para(slide, x: float, y: float, w: float, h: float,
     return tb
 
 
-def figure_box(slide, path: Path, x: float, y: float, max_w: float, max_h: float, caption: str = "", trim_white: bool = False):
-    img_to_use = path
+def place_image(slide, path: Path, x: float, y: float, max_w: float, max_h: float,
+                caption: str = "", frame_bg: RGBColor | None = CARD_BG, frame_border: RGBColor = BORDER_DIM):
     with Image.open(path) as im:
-        if trim_white:
-            rgb = im.convert("RGB")
-            bg = Image.new("RGB", rgb.size, (255, 255, 255))
-            from PIL import ImageChops
-            diff = ImageChops.difference(rgb, bg)
-            bbox = diff.getbbox()
-            if bbox:
-                pad = 24
-                crop_box = (
-                    max(0, bbox[0] - pad),
-                    max(0, bbox[1] - pad),
-                    min(im.width, bbox[2] + pad),
-                    min(im.height, bbox[3] + pad),
-                )
-                cropped = im.crop(crop_box)
-                tmp_path = Path("/tmp") / f"trimmed_{path.name}"
-                cropped.save(tmp_path)
-                img_to_use = tmp_path
-                iw, ih = cropped.size
-            else:
-                iw, ih = im.size
-        else:
-            iw, ih = im.size
+        iw, ih = im.size
     ratio = iw / ih
-    frame_h = max_h - (0.30 if caption else 0.0)
-    w = max_w - 0.16
+    frame_h = max_h - (0.28 if caption else 0.0)
+    pad = 0.14 if frame_bg is not None else 0.0
+    w = max_w - pad
     h = w / ratio
-    if h > frame_h - 0.16:
-        h = frame_h - 0.16
+    if h > frame_h - pad:
+        h = frame_h - pad
         w = h * ratio
 
-    frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(max_w), Inches(frame_h))
-    frame.adjustments[0] = 0.03
-    frame.fill.solid()
-    frame.fill.fore_color.rgb = PURE_WHITE
-    frame.line.color.rgb = BORDER_DIM
-    frame.line.width = Pt(1.2)
+    if frame_bg is not None:
+        fr = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(max_w), Inches(frame_h))
+        fr.adjustments[0] = 0.03
+        fr.fill.solid()
+        fr.fill.fore_color.rgb = frame_bg
+        fr.line.color.rgb = frame_border
+        fr.line.width = Pt(1.2)
 
     slide.shapes.add_picture(
-        str(img_to_use),
+        str(path),
         Inches(x + (max_w - w) / 2.0),
         Inches(y + (frame_h - h) / 2.0),
         Inches(w),
         Inches(h),
     )
     if caption:
-        txt(slide, x, y + frame_h + 0.04, max_w, 0.26, [(caption, 10, SLATE, False, FONT_UI)], align=PP_ALIGN.CENTER, space_after=0)
+        txt(slide, x, y + frame_h + 0.03, max_w, 0.25,
+            [(caption, 9.8, SLATE, False, FONT_UI)], align=PP_ALIGN.CENTER, space_after=0)
 
 
-def build():
+def build_deck():
     prs = new_deck()
-    N = 11
+    TOTAL = 15
 
     # ==========================================================================
-    # SLIDE 1: Clean Title Slide
+    # SLIDE 1 — TITLE (Minimal Hero Image + Dark Overlay)
     # ==========================================================================
-    s1 = make_slide(prs, 1, N, "", "")
-    card(s1, 0.75, 0.85, 11.83, 5.80, bg=CARD_BG, border=BORDER_DIM, top_accent=ORANGE)
+    s1 = add_slide_base(prs, 1, TOTAL, "", "", accent=CYAN)
+    s1.shapes.add_picture(str(ASSET_DIR / "hero_cnc_twin.jpg"), 0, 0, prs.slide_width, prs.slide_height)
 
-    txt(s1, 1.25, 1.30, 10.8, 0.4, [
-        ("MACHINE LEARNING CAPSTONE  •  SMART MANUFACTURING", 11.5, ORANGE, True, FONT_MONO),
+    # Subtle left dark veil card so title text pops with high contrast
+    veil = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(1.15), Inches(6.95), Inches(5.15))
+    veil.adjustments[0] = 0.03
+    veil.fill.solid()
+    veil.fill.fore_color.rgb = BG_DARK
+    veil.line.color.rgb = BORDER_DIM
+    veil.line.width = Pt(1.0)
+
+    txt(s1, 0.90, 1.48, 6.25, 0.35, [
+        ("MACHINE LEARNING PBL  •  FINAL PRESENTATION", 10.5, CYAN, True, FONT_MONO),
     ])
+    txt(s1, 0.90, 1.95, 6.30, 1.65, [
+        ("Manufacturing Process\nIntelligence", 38, WHITE, True, FONT_UI),
+    ], spacing=1.08)
+    txt(s1, 0.90, 3.65, 6.25, 0.90, [
+        ("From Quality Prediction to a Closed-Loop CNC Digital Twin", 19, ORANGE, True, FONT_UI),
+    ], spacing=1.2)
+    txt(s1, 0.90, 4.95, 6.25, 1.05, [
+        ("Ayush Pandey", 15, WHITE, True, FONT_UI),
+        ("Dataset: Benchmark Modeled on TU Darmstadt CiP-DMD (847 Cylinders)", 11.5, SLATE, False, FONT_UI),
+    ], spacing=1.3)
 
-    txt(s1, 1.25, 1.85, 10.8, 1.8, [
-        ("Stop Guessing, Start Fixing.", 40, CYAN, True, FONT_UI),
-        ("Making CNC Factory AI Honest, Causal, and Self-Correcting.", 27, WHITE, True, FONT_UI),
-    ], spacing=1.15, space_after=8)
+    # ==========================================================================
+    # SLIDE 2 — THE INDUSTRIAL PROBLEM
+    # ==========================================================================
+    s2 = add_slide_base(
+        prs, 2, TOTAL,
+        "02 / THE INDUSTRIAL PROBLEM",
+        "Predicting Failure After the Cut Isn't Enough",
+        "Traditional ML follows Sensors → ML → Quality Score, leaving three critical gaps on the shop floor.",
+        accent=RED,
+    )
 
-    txt(s1, 1.25, 3.85, 10.8, 1.1, [
-        ("How we turned passive manufacturing sensors into a closed-loop digital twin that rescues bad parts before they hit the scrap bin.", 15.5, SLATE, False, FONT_UI),
-    ], spacing=1.35)
+    # Top: Traditional vs Missing Questions
+    card(s2, 0.60, 1.50, 12.13, 0.72, bg=CARD_ALT, border=BORDER_DIM)
+    txt(s2, 0.85, 1.67, 11.6, 0.42, [
+        ("Standard ML Flow:   CNC Sensors  →  Regression Model  →  Point Score (ŷ)      ❌ Stops before action!", 14, WHITE, True, FONT_UI),
+    ], align=PP_ALIGN.CENTER)
 
-    card(s1, 1.25, 5.15, 10.83, 0.95, bg=CARD_SOFT, border=BORDER_DIM)
-    txt(s1, 1.50, 5.38, 10.3, 0.55, [
-        ("By Ayush Pandey   |   Dataset: TU Darmstadt CiP-DMD (847 Cylinders)   |   Live Demo: localhost:8501", 13.5, WHITE, True, FONT_UI),
+    # Left: Industrial CNC Production Line Illustration
+    place_image(
+        s2, ASSET_DIR / "cnc_problem_line.jpg",
+        0.60, 2.38, 7.25, 4.50,
+        "Defective cylinders accumulate as tool wear progresses when parameters remain static.",
+        frame_bg=CARD_BG, frame_border=BORDER_DIM,
+    )
+
+    # Right: 3 Failure Pillars
+    problems = [
+        ("1. Prediction Uncertainty", "Is ŷ = 81.8% safe or scrap?", PURPLE,
+         "Point estimates hide error risk near tolerance boundaries (82.0%)."),
+        ("2. Correlation ≠ Intervention", "Don't confuse symptoms with dials", ORANGE,
+         "Cutting temperature strongly predicts defects, yet cannot be dialed directly."),
+        ("3. Open-Loop Disconnect", "No feedback to Cylinder N+1", RED,
+         "In unmanaged runs, static settings crash yield to 30.4% over 500 cylinders."),
+    ]
+    for i, (p_h, p_sub, col, p_b) in enumerate(problems):
+        y = 2.38 + i * 1.52
+        card(s2, 8.08, y, 4.65, 1.38, bg=CARD_BG, border=col, top_accent=col)
+        txt(s2, 8.28, y + 0.14, 4.25, 1.15, [
+            (p_h, 13.5, col, True, FONT_UI),
+            (p_sub, 11.5, WHITE, True, FONT_UI),
+            (p_b, 11, SLATE, False, FONT_UI),
+        ], spacing=1.18, space_after=3)
+
+    # ==========================================================================
+    # SLIDE 3 — OUR IDEA / RESEARCH OBJECTIVE
+    # ==========================================================================
+    s3 = add_slide_base(
+        prs, 3, TOTAL,
+        "03 / RESEARCH OBJECTIVE & SYSTEM ARCHITECTURE",
+        "Predict → Quantify Risk → Find Cause → Optimize → Correct Next Cycle",
+        "Moving from passive regression to a closed-loop cyber-physical decision pipeline.",
+        accent=CYAN,
+    )
+
+    place_image(
+        s3, ASSET_DIR / "diagram_system_pipeline.png",
+        0.60, 1.52, 12.13, 3.92,
+        "", frame_bg=CARD_BG, frame_border=BORDER_DIM,
+    )
+
+    # Scientific Distinction Strip (Critical!)
+    dist_cards = [
+        ("OBSERVED BENCHMARK DATA", "847 synthetic-causal cylinders modeled on CiP-DMD; 5-fold CV & holdout tests.", CYAN),
+        ("MODEL / CAUSAL ESTIMATES", "Split-conformal bounds (88.82% cov), DoWhy ATE (-0.03215), grid recommendations.", ORANGE),
+        ("DIGITAL-TWIN SIMULATION", "Sequential 500-part factory runs (3 seeds); NOT physical CNC deployment.", GREEN),
+    ]
+    for i, (d_t, d_b, col) in enumerate(dist_cards):
+        x = 0.60 + i * 4.10
+        card(s3, x, 5.62, 3.93, 1.25, bg=CARD_ALT, border=col)
+        txt(s3, x + 0.16, 5.74, 3.61, 1.05, [
+            (d_t, 9.8, col, True, FONT_MONO),
+            (d_b, 11.2, WHITE, False, FONT_UI),
+        ], spacing=1.2)
+
+    # ==========================================================================
+    # SLIDE 4 — DATASET & MANUFACTURING PROCESS
+    # ==========================================================================
+    s4 = add_slide_base(
+        prs, 4, TOTAL,
+        "04 / DATASET & PROCESS TRACEABILITY",
+        "Benchmark Process: 4-Stage Pneumatic Cylinder Manufacturing",
+        "847 cylinders generated by CiPDataLoader mirroring the TU Darmstadt CiP-DMD multi-stage line.",
+        accent=CYAN,
+    )
+
+    stages = [
+        ("RAW BILLET", "Material & Shopfloor", "ambient_temp (°C)\ntool_wear_index\n(0.05 – 0.95)", SLATE),
+        ("1. CNC MILLING", "Rough & Finish Cut", "milling_feed_rate\nspindle_speed_milling\nvibration_rms, cut_temp", CYAN),
+        ("2. CNC TURNING", "Cylindrical OD", "turning_feed\nturning_cutting_speed\nturning_vibration_rms", CYAN),
+        ("3. DRILLING", "Boring & Ports", "drilling_thrust_force\ndrilling_torque", ORANGE),
+        ("4. ASSEMBLY & QA", "CMM Target", "press_fit_force, cycle_time\nquality_score (64.9–93.0)\nPass ≥ 82.0 (55.0%)", GREEN),
+    ]
+    for i, (s_k, s_h, s_b, col) in enumerate(stages):
+        x = 0.60 + i * 2.48
+        card(s4, x, 1.58, 2.24, 2.85, bg=CARD_BG, border=col, top_accent=col)
+        txt(s4, x + 0.14, 1.78, 1.96, 2.50, [
+            (s_k, 10, col, True, FONT_MONO),
+            (s_h, 13.5, WHITE, True, FONT_UI),
+            (s_b, 10.5, SLATE, False, FONT_MONO),
+        ], spacing=1.25, space_after=6)
+        if i < 4:
+            txt(s4, x + 2.24, 2.75, 0.24, 0.4, [("→", 18, SLATE, True, FONT_UI)], align=PP_ALIGN.CENTER)
+
+    # Bottom verification summary cards
+    card(s4, 0.60, 4.70, 5.95, 2.15, bg=CARD_ALT, border=BORDER_DIM, top_accent=CYAN)
+    txt(s4, 0.84, 4.82, 5.45, 1.92, [
+        ("DATASET & TARGET VERIFICATION (cip_dmd_processed.csv)", 10, CYAN, True, FONT_MONO),
+        ("• Sample Size: 847 pneumatic cylinders × 16 raw columns (0 missing values).", 11.4, WHITE, False, FONT_UI),
+        ("• Target Variable: Continuous quality_score ∈ [45.0, 99.5] (observed 64.88–92.98, mean 81.85).", 11.4, WHITE, False, FONT_UI),
+        ("• Specification Cutoff: quality_pass = 1 if score ≥ 82.0 (466 / 847 = 55.0% baseline pass).", 11.4, WHITE, False, FONT_UI),
+    ], spacing=1.16, space_after=3)
+
+    card(s4, 6.78, 4.70, 5.95, 2.15, bg=CARD_ALT, border=BORDER_DIM, top_accent=ORANGE)
+    txt(s4, 7.02, 4.88, 5.45, 1.85, [
+        ("SCIENTIFIC NOTE ON DATA ORIGIN", 10, ORANGE, True, FONT_MONO),
+        ("• Built via CiPDataLoader.generate_benchmark_dataset(seed=42) using explicit physical & causal equations mirroring CiP-DMD.", 12, WHITE, False, FONT_UI),
+        ("• Ensures known ground-truth confounding (tool_wear_index) so causal backdoor recovery can be rigorously tested.", 12, SLATE, False, FONT_UI),
+    ], spacing=1.24)
+
+    # ==========================================================================
+    # SLIDE 5 — DATA PREPARATION & PHYSICS FEATURE ENGINEERING
+    # ==========================================================================
+    s5 = add_slide_base(
+        prs, 5, TOTAL,
+        "05 / FEATURE ENGINEERING & DATA SPLITTING",
+        "13 Raw Signals → 7 Physics Features + Leakage-Free 3-Way Split",
+        "Domain physics encodes mechanistic structure; strict unseen calibration keeps conformal coverage honest.",
+        accent=CYAN,
+    )
+
+    # Left: Feature Engineering Pipeline
+    card(s5, 0.60, 1.55, 6.10, 5.30, bg=CARD_BG, border=BORDER_DIM, top_accent=CYAN)
+    txt(s5, 0.84, 1.74, 5.6, 0.40, [("PHYSICS-INFORMED FEATURES (7 ENGINEERED → 20 TOTAL)", 10.5, CYAN, True, FONT_MONO)])
+    phys = [
+        ("milling_cutting_power & specific_cutting_energy", "Power proxy (speed × est. torque) per feed rate — tracks dull-flute shear load."),
+        ("thermal_vibration_index", "milling_cut_temp × milling_vibration_rms — captures thermal-chatter coupling."),
+        ("tool_stress_factor", "tool_wear_index × drilling_thrust_force — captures mechanical plunge overload."),
+        ("feed_speed_ratio & turning_dynamic_pressure", "Cross-stage kinematic ratios across milling and OD turning."),
+        ("assembly_impedance", "press_fit_force × assembly_cycle_time — press-fit cycle energy indicator."),
+    ]
+    for idx, (fn, fd) in enumerate(phys):
+        y = 2.22 + idx * 0.74
+        card(s5, 0.84, y, 5.62, 0.65, bg=CARD_ALT, border=BORDER_DIM)
+        txt(s5, 0.98, y + 0.06, 5.34, 0.54, [
+            (fn, 10.5, CYAN, True, FONT_MONO),
+            (fd, 10.2, SLATE, False, FONT_UI),
+        ], spacing=1.15, space_after=1)
+
+    txt(s5, 0.84, 5.98, 5.62, 0.78, [
+        ("Why Physics Features? Ablation proves GBR already fits non-linearities (0.9545 → 0.9549), so physics primitives primarily supply interpretable structure for optimization & causal constraints.", 11, WHITE, False, FONT_UI),
+    ], spacing=1.2)
+
+    # Right: Split Visual & Leakage Lesson
+    card(s5, 6.95, 1.55, 5.78, 5.30, bg=CARD_BG, border=PURPLE, top_accent=PURPLE)
+    txt(s5, 7.18, 1.74, 5.3, 0.40, [("EXCHANGEABLE 60 / 20 / 20 SPLIT (N = 847)", 10.5, PURPLE, True, FONT_MONO)])
+
+    # Horizontal proportional split bar
+    splits_bar = [
+        (7.18, 3.18, "60% TRAIN FIT\nn = 508", CYAN),
+        (10.40, 1.06, "20% CAL\nn = 169", PURPLE),
+        (11.50, 1.06, "20% TEST\nn = 170", GREEN),
+    ]
+    for bx, bw, blbl, bcol in splits_bar:
+        sh = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(bx), Inches(2.26), Inches(bw), Inches(0.82))
+        sh.adjustments[0] = 0.08
+        sh.fill.solid()
+        sh.fill.fore_color.rgb = CARD_ALT
+        sh.line.color.rgb = bcol
+        sh.line.width = Pt(1.8)
+        txt(s5, bx + 0.04, 2.38, bw - 0.08, 0.60, [(blbl, 10, bcol, True, FONT_MONO)], align=PP_ALIGN.CENTER, spacing=1.15)
+
+    rich(s5, 7.18, 3.30, 5.32, 3.35, [
+        [("Why Calibration MUST Be Independent:\n", 13.5, PURPLE, True, FONT_UI),
+         ("Conformal prediction assumes new test residuals come from the same distribution as calibration residuals.", 12, WHITE, False, FONT_UI)],
+        [("If you calibrate on training rows:\n", 13.5, RED, True, FONT_UI),
+         ("The ensemble has memorized those points, shrinking residuals artificially. In our early bug check, calibrating on training rows collapsed real empirical coverage to 38.8%!", 12, WHITE, False, FONT_UI)],
+        [("With Strict 3-Way Split (Unseen n = 169):\n", 13.5, GREEN, True, FONT_UI),
+         ("Residuals reflect true generalization error, restoring empirical holdout coverage to 88.82% (89.41% in ablation).", 12, WHITE, False, FONT_UI)],
+    ], spacing=1.22, space_after=8)
+
+    # ==========================================================================
+    # SLIDE 6 — MODEL EXPERIMENTS
+    # ==========================================================================
+    s6 = add_slide_base(
+        prs, 6, TOTAL,
+        "06 / MODEL EXPERIMENTS & SELECTION",
+        "Which Model Performed Best — And Why Choose Stacking?",
+        "Comparing Ridge, Random Forest, Gradient Boosting & Stacking across 5-Fold CV and 5-Tier Ablation.",
+        accent=CYAN,
+    )
+
+    place_image(
+        s6, ASSET_DIR / "chart_model_experiments.png",
+        0.60, 1.52, 12.13, 4.30,
+        "", frame_bg=CARD_BG, frame_border=BORDER_DIM,
+    )
+
+    # Bottom answer cards
+    ans = [
+        ("HOLDOUT SPLIT (n=170)", "Random Forest (0.9658) & Stacking (0.9657) tie closely; both clearly beat GBR (0.9610).", CYAN),
+        ("5-FOLD CROSS-VALIDATION", "Stacking wins overall CV: R² = 0.9668 ± 0.0057, RMSE = 1.2747, MAE = 1.0231.", GREEN),
+        ("WHY STACKING + RIDGE?", "Ridge (α=0.5) meta-learner weights diverse tree families (bagging + boosting) without overfitting 508 train rows.", ORANGE),
+    ]
+    for i, (a_t, a_b, col) in enumerate(ans):
+        x = 0.60 + i * 4.10
+        card(s6, x, 5.95, 3.93, 0.98, bg=CARD_ALT, border=col)
+        txt(s6, x + 0.14, 6.03, 3.65, 0.84, [
+            (a_t, 9.5, col, True, FONT_MONO),
+            (a_b, 10.5, WHITE, False, FONT_UI),
+        ], spacing=1.18, space_after=2)
+
+    # ==========================================================================
+    # SLIDE 7 — FINAL PREDICTIVE MODEL
+    # ==========================================================================
+    s7 = add_slide_base(
+        prs, 7, TOTAL,
+        "07 / FINAL PREDICTIVE ARCHITECTURE",
+        "Stacking Super Learner: 4 Tree Families + Ridge Meta-Learner",
+        "Verified holdout accuracy R² = 0.9657 (MAE < 1 point on a 100-point CMM quality scale).",
+        accent=CYAN,
+    )
+
+    place_image(
+        s7, ASSET_DIR / "diagram_stacking_arch.png",
+        0.60, 1.52, 6.15, 3.65,
+        "Implemented in ManufacturingPredictor.build_stacking_ensemble() (cv=5, HAS_XGB=True).",
+        frame_bg=CARD_BG, frame_border=CYAN,
+    )
+
+    # Holdout metrics row
+    metrics_7 = [
+        ("HOLDOUT R²", "0.9657", CYAN),
+        ("HOLDOUT RMSE", "1.2562", WHITE),
+        ("HOLDOUT MAE", "0.9769", GREEN),
+    ]
+    for i, (m_l, m_v, col) in enumerate(metrics_7):
+        x = 0.60 + i * 2.08
+        card(s7, x, 5.32, 1.98, 1.48, bg=CARD_ALT, border=col, top_accent=col)
+        txt(s7, x + 0.12, 5.50, 1.74, 1.15, [
+            (m_l, 9.5, SLATE, True, FONT_MONO),
+            (m_v, 22, col, True, FONT_MONO),
+            ("n = 170 unseen", 9.5, MUTED, False, FONT_UI),
+        ], align=PP_ALIGN.CENTER, spacing=1.2)
+
+    # Right: Real Actual vs Predicted plot from project
+    place_image(
+        s7, FIG_DIR / "06_actual_vs_predicted_and_residuals.png",
+        6.98, 1.52, 5.75, 5.28,
+        "Real Project Plot (Ablation 80/20 Split R² = 0.9573): Tight 1:1 fit and unbiased residuals (μ = -0.046).",
+        frame_bg=PURE_WHITE, frame_border=CYAN,
+    )
+
+    # ==========================================================================
+    # SLIDE 8 — PREDICTION IS NOT ENOUGH: CONFORMAL UNCERTAINTY
+    # ==========================================================================
+    s8 = add_slide_base(
+        prs, 8, TOTAL,
+        "08 / UNCERTAINTY QUANTIFICATION (SPLIT CONFORMAL)",
+        "Prediction Is Not Enough: Does Part CYL_0542 Actually Pass?",
+        "Distribution-free finite-sample intervals flag borderline parts and automatically widen under tool wear drift.",
+        accent=PURPLE,
+    )
+
+    place_image(
+        s8, ASSET_DIR / "chart_conformal_cyl0542.png",
+        0.60, 1.52, 5.95, 3.45,
+        "", frame_bg=CARD_BG, frame_border=PURPLE,
+    )
+
+    card(s8, 0.60, 5.10, 5.95, 1.80, bg=CARD_ALT, border=BORDER_DIM, top_accent=PURPLE)
+    rich(s8, 0.80, 5.24, 5.55, 1.55, [
+        [("Why 90% Target Coverage? ", 12, PURPLE, True, FONT_UI),
+         ("Balances 88.82% empirical holdout capture with tight ±2.06 pt margin (mean width 4.1277).", 11.5, WHITE, False, FONT_UI)],
+        [("Adaptive Shift Response (W > 0.65): ", 12, AMBER, True, FONT_UI),
+         ("Nominal coverage 90.83% (width 5.41) → Shifted coverage 95.08% (width 6.09, +12.4% expansion).", 11.5, WHITE, False, FONT_UI)],
+    ], spacing=1.2, space_after=6)
+
+    place_image(
+        s8, FIG_DIR / "02_conformal_coverage.png",
+        6.78, 1.52, 5.95, 5.38,
+        "Real Project Plot (First 40 Test Cylinders): Observed CMM scores inside the 90% conformal envelope.",
+        frame_bg=PURE_WHITE, frame_border=PURPLE,
+    )
+
+    # ==========================================================================
+    # SLIDE 9 — EXPLAINABILITY ≠ CAUSALITY (SIGNATURE SLIDE)
+    # ==========================================================================
+    s9 = add_slide_base(
+        prs, 9, TOTAL,
+        "09 / CAUSAL INFERENCE (DOWHY BACKDOOR ADJUSTMENT)",
+        "SHAP Tells Us What Predicts Failure. Causality Tells Us What to Change.",
+        "Adjusting for confounders (tool wear & ambient heat) isolates actionable CNC levers from thermal symptoms.",
+        accent=ORANGE,
+    )
+
+    place_image(
+        s9, ASSET_DIR / "diagram_causal_dag.png",
+        0.60, 1.50, 6.05, 4.45,
+        "True DAG from ManufacturingCausalEngine.get_domain_causal_graph()",
+        frame_bg=CARD_BG, frame_border=ORANGE,
+    )
+
+    place_image(
+        s9, FIG_DIR / "03_shap_vs_causal_correlation_trap.png",
+        6.85, 1.50, 5.88, 3.25,
+        "Real Project Plot: SHAP (Left) vs. DoWhy Backdoor ATE (Right)",
+        frame_bg=PURE_WHITE, frame_border=ORANGE,
+    )
+
+    card(s9, 6.85, 4.92, 5.88, 1.95, bg=CARD_ALT, border=ORANGE)
+    rich(s9, 7.05, 5.06, 5.48, 1.70, [
+        [("The Symptom Trap: ", 12, RED, True, FONT_UI),
+         ("TreeExplainer SHAP ranks cutting temp #2 (1.118) — 3.8× higher than feed rate (0.297) — because heat co-varies with wear.", 11.2, WHITE, False, FONT_UI)],
+        [("DoWhy Backdoor + Refutation: ", 12, GREEN, True, FONT_UI),
+         ("Conditioning on {tool_wear_index, ambient_temp} yields Feed ATE = -0.03215 pts per mm/min (Random Common Cause p = 1.000).", 11.2, WHITE, False, FONT_UI)],
+    ], spacing=1.2, space_after=6)
+
+    # Bottom causal takeaway bar on left
+    card(s9, 0.60, 6.05, 6.05, 0.82, bg=CARD_ALT, border=BORDER_DIM)
+    txt(s9, 0.78, 6.14, 5.70, 0.66, [
+        ("DAG Justification: Wear degrades both operator feed/speed choices and surface quality — blocking the wear backdoor path prevents confounding.", 10.8, SLATE, False, FONT_UI),
+    ], spacing=1.18)
+
+    # ==========================================================================
+    # SLIDE 10 — HETEROGENEOUS EFFECT / TOOL WEAR (DOUBLE ML CATE)
+    # ==========================================================================
+    s10 = add_slide_base(
+        prs, 10, TOTAL,
+        "10 / HETEROGENEOUS CAUSAL EFFECTS (DOUBLE ML)",
+        "Adaptive Control Rationale: Feed Rate Effect Depends on Tool Wear",
+        "Robinson-style cross-fitted Double Machine Learning (HeterogeneousCausalEstimator) across 847 cylinders.",
+        accent=ORANGE,
+    )
+
+    place_image(
+        s10, ASSET_DIR / "chart_cate_regimes.png",
+        0.60, 1.55, 6.25, 4.35,
+        "Computed directly via HeterogeneousCausalEstimator.fit_dml_cate() (5-fold RF nuisances).",
+        frame_bg=CARD_BG, frame_border=ORANGE,
+    )
+
+    # Right: Two-machine comparison + CATE equation note
+    card(s10, 7.08, 1.55, 5.65, 2.05, bg=CARD_BG, border=GREEN, top_accent=GREEN)
+    txt(s10, 7.30, 1.72, 5.20, 1.75, [
+        ("MACHINE STATE A: FRESH INSERT (W < 0.25, n = 196)", 10, GREEN, True, FONT_MONO),
+        ("Mean CATE τ̂(x) = +0.0328 pts per +1 mm/min", 15, WHITE, True, FONT_UI),
+        ("When inserts are sharp and cutting near nominal 195 mm/min, faster feed maintains quality while cutting cycle time.", 11.5, SLATE, False, FONT_UI),
+    ], spacing=1.22, space_after=4)
+
+    card(s10, 7.08, 3.78, 5.65, 2.12, bg=CARD_BG, border=RED, top_accent=RED)
+    txt(s10, 7.30, 3.95, 5.20, 1.82, [
+        ("MACHINE STATE B: WORN INSERT (W ≥ 0.25 → W > 0.70)", 10, RED, True, FONT_MONO),
+        ("Mean CATE drops sharply to τ̂(x) = -0.6702 (W > 0.70)", 15, WHITE, True, FONT_UI),
+        ("Once flank wear builds up, high feed triggers chatter vibration & thermal spikes — demanding feed throttling!", 11.5, SLATE, False, FONT_UI),
+    ], spacing=1.22, space_after=4)
+
+    card(s10, 0.60, 6.04, 12.13, 0.82, bg=CARD_ALT, border=BORDER_DIM)
+    txt(s10, 0.84, 6.18, 11.65, 0.56, [
+        ("Key Takeaway: A single static G-code setpoint cannot work for an entire tool lifecycle — control must adapt to wear state W.", 13, WHITE, True, FONT_UI),
     ], align=PP_ALIGN.CENTER)
 
     # ==========================================================================
-    # SLIDE 2: Problem Statement ("Imagine you run a CNC factory...")
+    # SLIDE 11 — FROM PREDICTION TO ACTION (CONSTRAINED OPTIMIZER)
     # ==========================================================================
-    s2 = make_slide(
-        prs, 2, N,
-        "1. THE PROBLEM",
-        "Imagine you run a factory making 500 metal cylinders...",
-        "Everything starts smoothly at 9 AM. By 2 PM, you've accidentally made 345 pieces of expensive scrap."
+    s11 = add_slide_base(
+        prs, 11, TOTAL,
+        "11 / PRESCRIPTIVE OPTIMIZATION",
+        "From Prediction to Action: Bounded Kinematic Search",
+        "ProcessOptimizer searches 589 safe CNC settings to lift quality without violating physical machine limits.",
+        accent=GREEN,
     )
 
-    card(s2, 0.65, 1.62, 12.03, 1.48, bg=CARD_SOFT, border=ORANGE)
-    rich_para(s2, 0.90, 1.78, 11.5, 1.2, [[
-        ("Here's what actually happens on the shop floor: ", 15, ORANGE, True, FONT_UI),
-        ("Cylinder #1 comes off the CNC mill looking shiny and perfect. You walk away. Over the next 4 hours, the cutting tool slowly wears down. Chatter starts. Heat builds up. ", 15, WHITE, False, FONT_UI),
-        ("So you install a standard Machine Learning model to watch the sensors — and it fails in three frustrating ways:", 15, WHITE, True, FONT_UI),
-    ]], spacing=1.28)
+    place_image(
+        s11, ASSET_DIR / "diagram_optimizer_workflow.png",
+        0.60, 1.52, 5.65, 4.90,
+        "", frame_bg=CARD_BG, frame_border=GREEN,
+    )
 
-    traps = [
-        ("1. False Confidence", CORAL,
-         "The model says: \"Quality = 84.5%, ship it!\"\n\nIt gives ONE number with zero warning about how uncertain it is. If the real quality is 81.2%, that part fails inspection."),
-        ("2. Blaming the Thermometer", AMBER,
-         "Feature importance (SHAP) screams: \"Cutting temperature caused the bad part!\"\n\nGreat — except you can't type \"set temperature = 40°C\" into a CNC machine. Temperature is a symptom, not a knob!"),
-        ("3. Watching the Crash", VIOLET,
-         "Standard dashboards only predict quality AFTER the part is cut.\n\nIn our 500-cylinder test, an unmanaged machine keeps running the same speed and crashes to 30.4% yield."),
+    # Right top: Objective + Why Grid instead of Gradient Descent
+    card(s11, 6.48, 1.52, 6.25, 2.32, bg=CARD_BG, border=GREEN, top_accent=GREEN)
+    rich(s11, 6.70, 1.68, 5.80, 2.05, [
+        [("Multi-Objective Formulation:\n", 12, GREEN, True, FONT_UI),
+         ("max_(f, s)  w_q · ŷ(f, s)  −  w_c · (195 / f)  −  0.0002 · [(f − f₀)² + 0.001(s − s₀)²]\n", 10.5, WHITE, True, FONT_MONO),
+         ("Bounds: Feed ∈ [160, 220] mm/min  •  Spindle ∈ [2900, 3350] RPM", 11, SLATE, False, FONT_UI)],
+        [("Why 589-Pt Grid Instead of Gradient Descent (L-BFGS-B)? ", 11.5, CYAN, True, FONT_UI),
+         ("Tree ensembles have flat zero-gradient step surfaces; a 31×19 grid guarantees global search inside safe bounds.", 11, SLATE, False, FONT_UI)],
+    ], spacing=1.20, space_after=6)
+
+    # Right bottom: Model-Estimated Counterfactuals (Clearly labeled as model estimates!)
+    card(s11, 6.48, 4.00, 6.25, 2.42, bg=CARD_ALT, border=BORDER_DIM, top_accent=CYAN)
+    txt(s11, 6.70, 4.14, 5.80, 0.36, [("MODEL-ESTIMATED COUNTERFACTUAL CASES (HOLDOUT SET)", 10, CYAN, True, FONT_MONO)])
+    rich(s11, 6.70, 4.52, 5.80, 1.80, [
+        [("• CYL_0542 (W=0.55): ", 11.5, AMBER, True, FONT_UI),
+         ("Feed 197.8 → 168.0, RPM 3081 → 2900  ⇒  Est. Quality 81.80% → 82.73% (+0.93%, interval [80.34, 84.87])", 11.2, WHITE, False, FONT_UI)],
+        [("• CYL_0014 (W=0.79): ", 11.5, RED, True, FONT_UI),
+         ("Feed 209.5 → 160.0, RPM 3157 → 2900  ⇒  Est. Quality 72.97% → 74.53% (+1.56%)", 11.2, WHITE, False, FONT_UI)],
+        [("• CYL_0188 (W=0.135): ", 11.5, GREEN, True, FONT_UI),
+         ("Feed 185.9 → 196.0, RPM 3196 → 3300  ⇒  Est. Quality 90.45% → 90.65% (+0.21%)", 11.2, WHITE, False, FONT_UI)],
+    ], spacing=1.18, space_after=5)
+
+    txt(s11, 6.48, 6.50, 6.25, 0.35, [
+        ("Note: Counterfactual gains above are model-estimated under physical vibration & SCE feature recomputation.", 9.8, MUTED, False, FONT_UI),
+    ])
+
+    # ==========================================================================
+    # SLIDE 12 — CLOSED-LOOP DIGITAL TWIN (HERO ARCHITECTURE SLIDE)
+    # ==========================================================================
+    s12 = add_slide_base(
+        prs, 12, TOTAL,
+        "12 / CLOSED-LOOP DIGITAL TWIN ARCHITECTURE",
+        "Sequential Cyber-Physical Simulation: Cylinder N → Cylinder N+1",
+        "Stateful CNC machine, Taylor-like tool wear evolution, anomaly watchdog, virtual QA, and AI feedback.",
+        accent=GREEN,
+    )
+
+    place_image(
+        s12, ASSET_DIR / "diagram_closed_loop_twin.png",
+        0.60, 1.48, 12.13, 4.30,
+        "", frame_bg=CARD_BG, frame_border=GREEN,
+    )
+
+    # Bottom 4 engineering subsystem cards
+    subsys = [
+        ("Tool Wear Law", "0.0035·(RPM/3150)^1.2·(f/190)^0.8\nChatter spikes past W > 0.65", RED),
+        ("Anomaly Watchdog", "0.45·GB + 0.40·RF + 0.15·IsoForest\nAUROC 0.9878, F1 0.9649, FAR 2.14%", AMBER),
+        ("Auto Tool Swap", "If W ≥ 0.85, controller mandates\ntool swap (resets W ≈ 0.06–0.09)", GREEN),
+        ("Energy Model", "Spindle (RPM·Torque/9550) + 2.2 kW\naux power integrated over cycle time", CYAN),
     ]
-    for i, (head, col, body) in enumerate(traps):
-        x = 0.65 + i * 4.10
-        card(s2, x, 3.35, 3.83, 3.45, bg=CARD_BG, border=BORDER_DIM, top_accent=col)
-        txt(s2, x + 0.22, 3.56, 3.39, 0.45, [(head, 16.5, col, True, FONT_UI)])
-        txt(s2, x + 0.22, 4.10, 3.39, 2.50, [(body, 13, WHITE, False, FONT_UI)], spacing=1.25)
-
-    # ==========================================================================
-    # SLIDE 3: Our Solution (Plain-English Fix to Every Trap)
-    # ==========================================================================
-    s3 = make_slide(
-        prs, 3, N,
-        "2. THE SOLUTION",
-        "So we built a CNC autopilot that actually understands cause & risk",
-        "Three practical upgrades that turn passive quality scores into automatic machine fixes."
-    )
-
-    fixes = [
-        ("TRAP 1  ➜  HONEST SAFETY MARGINS", "Split-Conformal Prediction", VIOLET,
-         "Instead of guessing \"81.8%\", our model says: \"81.8%, and I'm 90% sure the real score is between 79.4% and 83.9%.\"\n\nBecause 79.4% is below the 82% pass cutoff, the system flags it BEFORE shipping."),
-        ("TRAP 2  ➜  FIND THE REAL KNOB", "Causal Inference (DoWhy)", CYAN,
-         "We build a cause-and-effect map separating symptoms (cutting heat) from real machine dials (Feed Rate & Spindle RPM).\n\nNow the AI knows slowing down feed rate is what actually saves a worn cut."),
-        ("TRAP 3  ➜  FIX THE NEXT PART LIVE", "Closed-Loop Digital Twin", EMERALD,
-         "Before Cylinder N+1 starts cutting, an optimizer computes safer RPM & feed settings inside CNC limits — and swaps worn tools on time.\n\n500-part yield jumps from 30.4% to 72.1%!"),
-    ]
-    for i, (tag_f, title_f, col, desc_f) in enumerate(fixes):
-        x = 0.65 + i * 4.10
-        card(s3, x, 1.62, 3.83, 3.75, bg=CARD_BG, border=col, top_accent=col)
-        txt(s3, x + 0.22, 1.82, 3.39, 0.75, [
-            (tag_f, 10, col, True, FONT_MONO),
-            (title_f, 17, WHITE, True, FONT_UI),
-        ], spacing=1.15)
-        txt(s3, x + 0.22, 2.70, 3.39, 2.45, [(desc_f, 13, WHITE, False, FONT_UI)], spacing=1.26)
-
-    card(s3, 0.65, 5.62, 12.03, 1.18, bg=CARD_SOFT, border=EMERALD)
-    rich_para(s3, 0.90, 5.95, 11.5, 0.65, [[
-        ("Bottom Line Over 500 Cylinders:  ", 15, EMERALD, True, FONT_UI),
-        ("Yield improves by +41.67%   •   Scrap drops by -41.80%   •   Electricity usage drops by 24.2% (66.8 → 50.6 kWh).", 15, WHITE, True, FONT_UI),
-    ]])
-
-    # ==========================================================================
-    # SLIDE 4: The Dataset (CiP-DMD Explained Simply)
-    # ==========================================================================
-    s4 = make_slide(
-        prs, 4, N,
-        "3. THE DATASET",
-        "The Data: 847 Real Pneumatic Cylinders from TU Darmstadt",
-        "CiP-DMD (Center for Industrial Productivity) records every sensor reading from raw metal bar to final inspection."
-    )
-
-    stations = [
-        ("1. CNC Milling", "Feed Rate (mm/min)\nSpindle Speed (RPM)\nCutting Temp (°C)", ORANGE),
-        ("2. CNC Turning", "Turning Force\nSpindle Load\nVibration / Chatter", CYAN),
-        ("3. Drilling", "Drill Thrust Force\nTool Wear Index (0–1)\nAmbient Temp (°C)", VIOLET),
-        ("4. CMM Quality Check", "Final Quality Score (0–100)\nPass Cutoff ≥ 82.0%\n847 Total Parts", EMERALD),
-    ]
-    for i, (st_h, st_b, col) in enumerate(stations):
-        x = 0.65 + i * 3.08
-        card(s4, x, 1.62, 2.80, 1.85, bg=CARD_BG, border=col, top_accent=col)
-        txt(s4, x + 0.18, 1.80, 2.44, 1.5, [
-            (st_h, 14, col, True, FONT_UI),
-            (st_b, 12, WHITE, False, FONT_UI),
-        ], spacing=1.28)
-        if i < 3:
-            txt(s4, x + 2.81, 2.25, 0.26, 0.4, [("→", 20, SLATE, True, FONT_UI)], align=PP_ALIGN.CENTER)
-
-    card(s4, 0.65, 3.72, 5.85, 3.10, bg=CARD_BG, border=BORDER_DIM, top_accent=CYAN)
-    txt(s4, 0.88, 3.90, 5.4, 0.45, [("How We Split the 847 Parts (Zero Cheating)", 15.5, CYAN, True, FONT_UI)])
-    rich_para(s4, 0.88, 4.42, 5.4, 2.25, [
-        [("• 60% Train (508 parts): ", 13, EMERALD, True, FONT_UI), ("Teaches the ML models how sensors map to quality.", 13, WHITE, False, FONT_UI)],
-        [("• 20% Calibrate (169 parts): ", 13, VIOLET, True, FONT_UI), ("Never seen during training! Used purely to measure real prediction errors and size our 90% safety margin.", 13, WHITE, False, FONT_UI)],
-        [("• 20% Test (170 parts): ", 13, ORANGE, True, FONT_UI), ("Locked away until the very end to test final accuracy, coverage, and part rescues.", 13, WHITE, False, FONT_UI)],
-    ], spacing=1.22, space_after=8)
-
-    card(s4, 6.78, 3.72, 5.90, 3.10, bg=CARD_BG, border=BORDER_DIM, top_accent=AMBER)
-    txt(s4, 7.01, 3.90, 5.45, 0.42, [("Why That Middle 20% Matters", 15.5, AMBER, True, FONT_UI)])
-    txt(s4, 7.01, 4.38, 5.45, 2.30, [
-        ("At first, we calibrated our error bars on rows the model had already trained on. Because it memorized its own training set, the error bars were way too narrow — test coverage crashed to 38.8% instead of 90%!\n\nSwitching to a strict unseen 20% calibration split immediately fixed coverage to 88.82% (89.41% in ablation).", 12.5, WHITE, False, FONT_UI),
-    ], spacing=1.22)
-
-    # ==========================================================================
-    # SLIDE 5: The Pipeline (How One Cylinder Flows Through)
-    # ==========================================================================
-    s5 = make_slide(
-        prs, 5, N,
-        "4. THE PIPELINE",
-        "How One Cylinder Moves Through Our System",
-        "From raw CNC sensor telemetry to a self-correcting machine command in five clear steps."
-    )
-
-    figure_box(
-        s5, FIG_DIR / "00_system_architecture_diagram.png",
-        0.65, 1.58, 12.03, 3.32,
-        "",
-        trim_white=True,
-    )
-
-    steps = [
-        ("1. Physics Math", "Compute cutting energy, heat×vibration & tool stress.", CYAN),
-        ("2. Stacking ML", "Combine 3 tree models + Ridge for R² = 0.9657.", EMERALD),
-        ("3. Safety Range", "Add ±2.06 conformal error cushion (90% target).", VIOLET),
-        ("4. Causal Check", "DoWhy proves Feed Rate is the real dial (not heat!).", AMBER),
-        ("5. Tune Next Cut", "L-BFGS-B adjusts RPM & feed before part N+1.", ORANGE),
-    ]
-    for i, (st_t, st_d, col) in enumerate(steps):
-        x = 0.65 + i * 2.44
-        card(s5, x, 5.08, 2.26, 1.78, bg=CARD_BG, border=BORDER_DIM, top_accent=col)
-        txt(s5, x + 0.14, 5.24, 1.98, 1.45, [
-            (st_t, 13.5, col, True, FONT_UI),
-            (st_d, 11.5, WHITE, False, FONT_UI),
-        ], spacing=1.22)
-
-    # ==========================================================================
-    # SLIDE 6: Technicality #1 — Prediction + Conformal Safety Margin
-    # ==========================================================================
-    s6 = make_slide(
-        prs, 6, N,
-        "5. TECHNICAL DETAILS: PREDICT & CERTIFY",
-        "How We Predict Quality — And Know When Not to Trust It",
-        "A Stacking Super Learner predicts the score; Split-Conformal math builds the 90% safety range."
-    )
-
-    card(s6, 0.65, 1.60, 5.25, 5.25, bg=CARD_BG, border=BORDER_DIM, top_accent=VIOLET)
-    txt(s6, 0.88, 1.78, 4.8, 0.4, [("HOW IT WORKS (WITH A REAL PART)", 11, VIOLET, True, FONT_MONO)])
-    rich_para(s6, 0.88, 2.22, 4.8, 4.45, [
-        [("1. Stacking Super Learner:\n", 13.5, EMERALD, True, FONT_UI),
-         ("Blends Random Forest, Extra Trees & Gradient Boosting via a Ridge meta-learner. Holdout R² = 0.9657, RMSE = 1.2562 (5-fold CV: 0.9668 ± 0.0057).", 12, WHITE, False, FONT_UI)],
-        [("2. Worked Example — Part CYL_0542:\n", 13.5, AMBER, True, FONT_UI),
-         ("Model predicts 81.80%. From 169 unseen calibration parts, the 90th-percentile error is ±2.06 pts → Safety Interval = [79.40%, 83.93%]. Since 82.0% is the scrap line, we know this cut is risky!", 12, WHITE, False, FONT_UI)],
-        [("3. Bonus Drift Alarm (Tool Wear > 0.65):\n", 13.5, CYAN, True, FONT_UI),
-         ("When tools wear past 0.65, adaptive intervals widen +12.4% (5.41 → 6.09 pts) and hit 95.08% coverage — warning us automatically!", 12, WHITE, False, FONT_UI)],
-    ], spacing=1.20, space_after=10)
-
-    figure_box(
-        s6, FIG_DIR / "06_actual_vs_predicted_and_residuals.png",
-        6.15, 1.60, 6.53, 2.55,
-        "Ablation Split: Actual vs. Predicted (R² = 0.9573); Holdout Benchmark R² = 0.9657, MAE = 0.98"
-    )
-    figure_box(
-        s6, FIG_DIR / "07_conformal_calibration_curve.png",
-        6.15, 4.30, 6.53, 2.55,
-        "Calibration Curve: 80% → 74.7%, 85% → 80.6%, 90% → 89.4%, 95% → 95.3% (Holdout 90% = 88.82%)"
-    )
-
-    # ==========================================================================
-    # SLIDE 7: Technicality #2 — Correlation Trap (SHAP vs DoWhy)
-    # ==========================================================================
-    s7 = make_slide(
-        prs, 7, N,
-        "6. TECHNICAL DETAILS: CAUSAL DETECTIVE WORK",
-        "Don't Cool the Thermometer! (SHAP vs. DoWhy Causal Graph)",
-        "If someone has a fever, putting ice on the thermometer won't cure them. Same thing happens in a CNC mill."
-    )
-
-    figure_box(
-        s7, FIG_DIR / "03_shap_vs_causal_correlation_trap.png",
-        0.65, 1.62, 6.65, 3.25,
-        "TreeExplainer SHAP says Cutting Temp (1.118) is 3.8× more important than Feed Rate (0.297)!"
-    )
-
-    card(s7, 0.65, 5.02, 6.65, 1.80, bg=CARD_SOFT, border=CYAN)
-    rich_para(s7, 0.88, 5.18, 6.2, 1.5, [
-        [("What Double ML (CATE) Also Proved:\n", 13.5, CYAN, True, FONT_UI),
-         ("High feed rate hurts 4.5× more when the tool is worn!\n", 13, WHITE, True, FONT_UI),
-         ("• Fresh tool (W < 0.25): -0.012 quality pts per mm/min  (fast cuts are fine!)\n• Worn tool (W > 0.70): -0.054 quality pts per mm/min  (slow down!)", 12, SLATE, False, FONT_UI)],
-    ], spacing=1.22)
-
-    card(s7, 7.55, 1.62, 5.13, 5.20, bg=CARD_BG, border=BORDER_DIM, top_accent=ORANGE)
-    txt(s7, 7.78, 1.80, 4.68, 0.45, [("WHY SHAP FOOLS ENGINEERS", 12, ORANGE, True, FONT_MONO)])
-    rich_para(s7, 7.78, 2.30, 4.68, 4.35, [
-        [("What SHAP sees:\n", 13.5, CORAL, True, FONT_UI),
-         ("Hot parts usually have bad surface finish, so SHAP puts Cutting Temperature near the top (1.118). But temperature is just a middleman caused by friction!", 12, WHITE, False, FONT_UI)],
-        [("What DoWhy does:\n", 13.5, EMERALD, True, FONT_UI),
-         ("Using Pearl's Backdoor Adjustment (controlling for Tool Wear & Room Temp), DoWhy estimates the true effect of changing Feed Rate: -0.03215 quality points per mm/min.", 12, WHITE, False, FONT_UI)],
-        [("How we proved it's not luck (Refutation):\n", 13.5, VIOLET, True, FONT_UI),
-         ("• Random Common Cause test: p = 1.000 (unchanged)\n• Fake Placebo treatment test: effect = 0.0002 (p = 0.98)", 12, WHITE, False, FONT_UI)],
-    ], spacing=1.22, space_after=10)
-
-    # ==========================================================================
-    # SLIDE 8: Technicality #3 — Rescues + Closed-Loop Digital Twin
-    # ==========================================================================
-    s8 = make_slide(
-        prs, 8, N,
-        "7. TECHNICAL DETAILS: OPTIMIZER & DIGITAL TWIN",
-        "Saving Real Cylinders + Running a 500-Part Factory",
-        "L-BFGS-B tunes CNC feed & RPM within safe hardware limits, paired with an anomaly watchdog."
-    )
-
-    card(s8, 0.65, 1.60, 5.55, 3.60, bg=CARD_BG, border=BORDER_DIM, top_accent=EMERALD)
-    txt(s8, 0.86, 1.76, 5.1, 0.38, [("REAL PARTS RESCUED FROM HOLDOUT TEST", 11, EMERALD, True, FONT_MONO)])
-    rescues = [
-        ("CYL_0542 (Mid-Wear 0.55) — SAVED FROM SCRAP!",
-         "Feed 197.8 → 168.0 mm/min  |  3,081 → 2,900 RPM\nQuality: 81.80% → 82.73% (+0.93%, crosses 82% Pass!)", AMBER),
-        ("CYL_0014 (Worn Tool 0.79) — EMERGENCY SLOWDOWN",
-         "Feed 209.5 → 160.0 mm/min  |  3,157 → 2,900 RPM\nQuality: 72.97% → 74.53% (+1.56% recovery)", CORAL),
-        ("CYL_0188 (Fresh Tool 0.135) — SAFE SPEED BOOST",
-         "Feed 185.9 → 196.0 mm/min  |  3,196 → 3,300 RPM\nQuality: 90.45% → 90.65% (+0.21% AND faster cycle!)", CYAN),
-    ]
-    for idx, (r_t, r_b, col) in enumerate(rescues):
-        y = 2.22 + idx * 0.96
-        card(s8, 0.86, y, 5.13, 0.84, bg=CARD_SOFT, border=col)
-        txt(s8, 1.00, y + 0.08, 4.86, 0.70, [
-            (r_t, 10.5, col, True, FONT_UI),
-            (r_b, 10.5, WHITE, False, FONT_UI),
+    for i, (st, sb, col) in enumerate(subsys):
+        x = 0.60 + i * 3.08
+        card(s12, x, 5.92, 2.90, 1.04, bg=CARD_ALT, border=col)
+        txt(s12, x + 0.12, 5.98, 2.66, 0.92, [
+            (st, 10.5, col, True, FONT_UI),
+            (sb, 9.5, WHITE, False, FONT_MONO),
         ], spacing=1.18, space_after=2)
 
-    card(s8, 0.65, 5.36, 5.55, 1.48, bg=CARD_BG, border=BORDER_DIM, top_accent=CYAN)
-    rich_para(s8, 0.86, 5.52, 5.13, 1.2, [[
-        ("In-Process Anomaly Watchdog:\n", 13, CYAN, True, FONT_UI),
-        ("Standard Isolation Forest struggled (0.5841 AUROC, 70.4% missed faults). Our Calibrated 4-Model Ensemble hits ", 11.8, WHITE, False, FONT_UI),
-        ("0.9878 AUROC, 0.9649 F1, and only 2.14% false alarms.", 11.8, EMERALD, True, FONT_UI),
-    ]], spacing=1.22)
-
-    figure_box(
-        s8, FIG_DIR / "09_digital_twin_baseline_vs_ai_experiment.png",
-        6.42, 1.60, 6.26, 5.24,
-        "500-Part Simulation (3 Seeds): Baseline drops to 30.4% yield; AI Twin holds 72.07% (+41.67% gain) & saves 24.2% energy!"
+    # ==========================================================================
+    # SLIDE 13 — DOES CLOSED-LOOP CONTROL ACTUALLY HELP?
+    # ==========================================================================
+    s13 = add_slide_base(
+        prs, 13, TOTAL,
+        "13 / DIGITAL-TWIN SIMULATION BENCHMARK",
+        "500-Part Digital-Twin Simulation: Unmanaged Baseline vs. AI Control",
+        "Simulated comparison across 100, 250, and 500 cylinders averaged over 3 random seeds (42, 101, 2024).",
+        accent=GREEN,
     )
 
-    # ==========================================================================
-    # SLIDE 9: Paper Comparison
-    # ==========================================================================
-    s9 = make_slide(
-        prs, 9, N,
-        "8. COMPARISON WITH RESEARCH PAPERS",
-        "How We Stack Up Against Existing Manufacturing Studies",
-        "Direct comparison on predictive accuracy, uncertainty guarantees, causal validity, and closed-loop control."
-    )
-
-    cols_x = [0.65, 3.25, 5.65, 7.80, 10.05]
-    cols_w = [2.48, 2.28, 2.03, 2.13, 2.63]
-    hdrs = ["Study", "What They Used", "Accuracy", "Safety Bounds", "Causal & Control"]
-    for cx, cw, h in zip(cols_x, cols_w, hdrs):
-        card(s9, cx, 1.62, cw, 0.50, bg=CARD_SOFT, border=ORANGE)
-        txt(s9, cx + 0.10, 1.72, cw - 0.20, 0.34, [(h, 11, ORANGE, True, FONT_MONO)])
-
-    papers = [
-        ("Jourdan et al. (2023)\nProcedia CIRP (CiP-DMD)", "RF / SVR / MLP on\nraw CNC signals", "R² ≈ 0.88–0.92\nRMSE ≈ 1.75–2.10", "None\n(Point guesses)", "Open-loop only;\nno causal graph", SLATE),
-        ("Biesinger et al. (2022)\nJ. Manuf. Systems", "Gradient Boosting &\nXGBoost", "R² ≈ 0.938–0.945\nRMSE ≈ 1.52–1.68", "None\n(Point guesses)", "SHAP / MDI only\n(Correlation trap!)", SLATE),
-        ("Uddin et al. (2023)\nPMLR / IEEE TII", "Inductive Conformal\nwrapper", "Task-specific\ncalibration focus", "~87.5%–91.2%\n(No drift check)", "Passive monitor;\nno optimizer", CYAN),
-        ("Wang et al. (2023) &\nTao et al. (2022)", "SCM root cause &\nPID digital twins", "Heuristic\nsurrogates", "Uncalibrated\nbounds", "Offline RCA or\nunconstrained PID", VIOLET),
-        ("Our Project (2026)\nAyush Pandey", "Physics + 5-Tier\nStacking Ensemble", "R² = 0.9657\nRMSE = 1.2562", "88.82% (90%)\n+12.4% drift alert", "DoWhy + L-BFGS-B\n+41.67% Yield Twin", EMERALD),
+    # 4 Headline Simulated KPI Tiles
+    sim_kpis = [
+        ("500-PART YIELD", "30.4% → 72.1%", "+41.67 pp simulated gain", GREEN),
+        ("500-PART SCRAP", "69.0% → 27.2%", "-41.80 pp scrap cut", CYAN),
+        ("MEAN QUALITY", "76.94 → 86.55", "+9.61 pts average score", PURPLE),
+        ("SIMULATED ENERGY", "66.8 → 50.6 kWh", "24.2% energy saved (2 swaps)", ORANGE),
     ]
-    for idx, (c1, c2, c3, c4, c5, accent) in enumerate(papers):
-        y = 2.22 + idx * 0.92
-        mine = (idx == 4)
-        bg_c = RGBColor(0x10, 0x2B, 0x24) if mine else CARD_BG
-        bd_c = EMERALD if mine else BORDER_DIM
-        for cx, cw, val in zip(cols_x, cols_w, [c1, c2, c3, c4, c5]):
-            card(s9, cx, y, cw, 0.82, bg=bg_c, border=bd_c)
-            txt(s9, cx + 0.10, y + 0.10, cw - 0.20, 0.65, [
-                (val, 10.5 if not mine else 11, accent if (cx == cols_x[0] or mine) else WHITE, mine, FONT_UI),
-            ], spacing=1.18, space_after=0)
+    for i, (sk_l, sk_v, sk_s, col) in enumerate(sim_kpis):
+        x = 0.60 + i * 3.08
+        card(s13, x, 1.48, 2.90, 1.15, bg=CARD_ALT, border=col, top_accent=col)
+        txt(s13, x + 0.14, 1.58, 2.62, 0.98, [
+            (sk_l, 9.2, SLATE, True, FONT_MONO),
+            (sk_v, 16.5, col, True, FONT_MONO),
+            (sk_s, 10, WHITE, False, FONT_UI),
+        ], spacing=1.15, space_after=1)
 
-    # ==========================================================================
-    # SLIDE 10: Our Novelty (Why This Project Is Original)
-    # ==========================================================================
-    s10 = make_slide(
-        prs, 10, N,
-        "9. NOVELTY & CONTRIBUTIONS",
-        "What's Actually New Here?",
-        "Most projects stop at R². Here are the three original contributions we built and proved."
+    place_image(
+        s13, ASSET_DIR / "chart_dt_simulation_results.png",
+        0.60, 2.75, 12.13, 3.88,
+        "", frame_bg=CARD_BG, frame_border=BORDER_DIM,
     )
 
-    novs = [
-        ("01", "Proving & Fixing SHAP's\nCorrelation Trap", CYAN,
-         "We didn't just run SHAP and call it 'explainable AI.' We paired TreeExplainer SHAP with DoWhy backdoor adjustment and Double ML to prove cutting heat (1.118) is a trap — while Feed Rate (-0.03215) is the true causal lever."),
-        ("02", "Error Bars That Act as\nan Early Drift Alarm", VIOLET,
-         "We fixed conformal data leakage (38.8% → 88.82% coverage) with a clean 3-way split, and showed adaptive conformal intervals expand +12.4% past tool wear W > 0.65 — alerting operators automatically without retraining."),
-        ("03", "Closing the Loop Inside\na Verified Digital Twin", EMERALD,
-         "Instead of an open-loop dashboard, we wired L-BFGS-B optimization + a 0.9878-AUROC anomaly watchdog into a cylinder-by-cylinder CNC factory — verified by 15 automated tests and +41.67% yield gain."),
+    txt(s13, 0.60, 6.72, 12.13, 0.30, [
+        ("Scientific Note: Results above are from Digital-Twin Simulations (137.7 mean AI interventions & 2.0 proactive tool swaps at 500 parts), not physical CNC hardware runs.", 10.2, SLATE, False, FONT_UI),
+    ], align=PP_ALIGN.CENTER)
+
+    # ==========================================================================
+    # SLIDE 14 — VALIDATION, LIMITATIONS & RESEARCH CONTEXT
+    # ==========================================================================
+    s14 = add_slide_base(
+        prs, 14, TOTAL,
+        "14 / VALIDATION, LIMITATIONS & LITERATURE CONTEXT",
+        "Critical Evaluation: Verification Suite, Limits & Research Positioning",
+        "Distinguishing same-process domain benchmarks from related methodological literature (no fabricated 1:1 claims).",
+        accent=ORANGE,
+    )
+
+    # Left: Verification + Genuine Limitations
+    card(s14, 0.60, 1.52, 5.85, 1.72, bg=CARD_BG, border=GREEN, top_accent=GREEN)
+    txt(s14, 0.82, 1.66, 5.4, 1.48, [
+        ("AUTOMATED VERIFICATION PASSED", 10, GREEN, True, FONT_MONO),
+        ("• verify_pipeline.py: 5 / 5 core ML, UQ, DoWhy & Optimizer checks passed.", 11.2, WHITE, False, FONT_UI),
+        ("• verify_digital_twin.py: 15 / 15 factory & invariant checks passed.", 11.2, WHITE, False, FONT_UI),
+        ("• Notebooks 01–08: All executed end-to-end with saved outputs.", 11.2, WHITE, False, FONT_UI),
+    ], spacing=1.18, space_after=2)
+
+    card(s14, 0.60, 3.40, 5.85, 3.45, bg=CARD_BG, border=RED, top_accent=RED)
+    txt(s14, 0.82, 3.56, 5.4, 3.15, [
+        ("GENUINE ENGINEERING LIMITATIONS", 10, RED, True, FONT_MONO),
+        ("• Simulated vs. Physical CNC: Evaluated on synthetic-causal CiP-DMD benchmark & twin; real shopfloor needs OPC-UA / PLC wiring.", 11, WHITE, False, FONT_UI),
+        ("• Sample Size (N = 847): Moderate sample size limits extreme tail modeling.", 11, WHITE, False, FONT_UI),
+        ("• Causal Assumptions: Assumes DAG structure & no unmeasured batch alloy hardness confounders (future: Instrumental Variables).", 11, WHITE, False, FONT_UI),
+        ("• Abrupt Shift: Split conformal handles steady wear (+12.4% width), but abrupt shocks require Adaptive Conformal Inference (ACI).", 11, WHITE, False, FONT_UI),
+    ], spacing=1.16, space_after=4)
+
+    # Right: Apples-to-Apples Literature Table
+    card(s14, 6.68, 1.52, 6.05, 5.33, bg=CARD_BG, border=BORDER_DIM, top_accent=ORANGE)
+    txt(s14, 6.90, 1.68, 5.6, 0.36, [("RESEARCH CONTEXT & METHODOLOGICAL COMPARISON", 10, ORANGE, True, FONT_MONO)])
+    lit = [
+        ("Same Process Domain — CiP-DMD & SSMSPC",
+         "Jourdan et al. (2023), Procedia CIRP: Introduces 847-part CiP-DMD & self-supervised MSPC monitoring. Note: Direct numeric R² cannot be compared 1:1 because our project evaluates on a generated structural-causal benchmark mirroring CiP-DMD.", CYAN),
+        ("Predictive ML in Manufacturing",
+         "Wuest et al. (2016); Chen & Guestrin (2016); Breiman (2001): Establish tree/boosting baselines; typically open-loop point estimates without conformal safety margins or causal actuation.", SLATE),
+        ("Conformal Uncertainty Quantification",
+         "Vovk et al. (2005); Angelopoulos & Bates (2021); Uddin et al. (2023): Provide finite-sample coverage guarantees; we add 3-way leakage control & wear-shift width monitoring.", PURPLE),
+        ("Causal Identification & Double ML",
+         "Pearl (2009); Sharma & Kiciman (2020, DoWhy); Chernozhukov et al. (2018, DML): We apply backdoor adjustment + DML to separate SHAP symptom traps from CNC feed-rate control.", ORANGE),
     ]
-    for i, (num_s, n_title, col, n_body) in enumerate(novs):
-        x = 0.65 + i * 4.10
-        card(s10, x, 1.68, 3.83, 4.95, bg=CARD_BG, border=col, top_accent=col)
-        txt(s10, x + 0.24, 1.90, 3.35, 1.45, [
-            (num_s, 30, col, True, FONT_MONO),
-            (n_title, 18, WHITE, True, FONT_UI),
-        ], spacing=1.15)
-        txt(s10, x + 0.24, 3.60, 3.35, 2.85, [(n_body, 13, SLATE, False, FONT_UI)], spacing=1.28)
+    for idx, (l_t, l_b, col) in enumerate(lit):
+        y = 2.12 + idx * 1.15
+        card(s14, 6.90, y, 5.61, 1.05, bg=CARD_ALT, border=BORDER_DIM)
+        txt(s14, 7.04, y + 0.06, 5.33, 0.94, [
+            (l_t, 10.5, col, True, FONT_UI),
+            (l_b, 9.6, WHITE, False, FONT_UI),
+        ], spacing=1.14, space_after=2)
 
     # ==========================================================================
-    # SLIDE 11: Honest Limits & Live Demo
+    # SLIDE 15 — LIVE DEMO + FINAL TAKEAWAY
     # ==========================================================================
-    s11 = make_slide(
-        prs, 11, N,
-        "10. LIMITATIONS & LIVE DEMO",
-        "What Still Needs Work — And Let's Run the Factory Live!",
-        "Honest engineering caveats followed by a real-time walkthrough on our SCADA dashboard."
+    s15 = add_slide_base(
+        prs, 15, TOTAL,
+        "15 / LIVE STREAMLIT SCADA DEMO & CONCLUSION",
+        "From Prediction to Closed-Loop Decision Intelligence",
+        "Interactive 6-tab Streamlit HMI running locally on port 8501 (Live Digital Twin in Tab 6).",
+        accent=GREEN,
     )
 
-    card(s11, 0.65, 1.65, 5.85, 3.25, bg=CARD_BG, border=BORDER_DIM, top_accent=AMBER)
-    txt(s11, 0.88, 1.82, 5.4, 0.36, [("HONEST ENGINEERING LIMITATIONS", 11.5, AMBER, True, FONT_MONO)])
-    rich_para(s11, 0.88, 2.24, 5.4, 2.50, [
-        [("• Gradual vs. Sudden Shift: ", 12.2, WHITE, True, FONT_UI),
-         ("Split-conformal assumes steady shift; sudden collisions need Adaptive Conformal Inference (ACI).", 12.2, SLATE, False, FONT_UI)],
-        [("• Unmeasured Metal Quality: ", 12.2, WHITE, True, FONT_UI),
-         ("Raw alloy hardness varies by supplier batch; Instrumental Variables can handle that next.", 12.2, SLATE, False, FONT_UI)],
-        [("• Simulator → Real CNC: ", 12.2, WHITE, True, FONT_UI),
-         ("Digital twin runs on calibrated CiP-DMD physics; factory rollout needs OPC-UA / PLC wiring.", 12.2, SLATE, False, FONT_UI)],
-    ], spacing=1.18, space_after=6)
+    # Left: Real screenshot of actual Streamlit app
+    place_image(
+        s15, ASSET_DIR / "streamlit_home.png",
+        0.60, 1.50, 7.35, 4.65,
+        "Actual Live Screenshot: dashboard/app.py running at http://localhost:8501",
+        frame_bg=CARD_BG, frame_border=CYAN,
+    )
 
-    card(s11, 6.78, 1.65, 5.90, 3.25, bg=CARD_BG, border=BORDER_DIM, top_accent=EMERALD)
-    txt(s11, 7.01, 1.85, 5.45, 0.4, [("PROJECT VERIFICATION SUMMARY", 11.5, EMERALD, True, FONT_MONO)])
-    rich_para(s11, 7.01, 2.32, 5.45, 2.4, [
-        [("• 8 / 8 Jupyter Notebooks: ", 13, WHITE, True, FONT_UI), ("Executed top-to-bottom with saved outputs.", 13, SLATE, False, FONT_UI)],
-        [("• verify_pipeline.py: ", 13, WHITE, True, FONT_UI), ("5 / 5 core ML, UQ, causal & optimizer checks passed.", 13, SLATE, False, FONT_UI)],
-        [("• verify_digital_twin.py: ", 13, WHITE, True, FONT_UI), ("15 / 15 closed-loop factory invariants passed.", 13, SLATE, False, FONT_UI)],
-    ], spacing=1.25, space_after=10)
+    # Live Sequence Strip below screenshot
+    card(s15, 0.60, 6.24, 7.35, 0.64, bg=CARD_ALT, border=GREEN)
+    txt(s15, 0.72, 6.40, 7.11, 0.34, [
+        ("Machine Cylinder -> Predict -> Detect Risk -> Adjust -> Machine Next Cylinder", 10.2, GREEN, True, FONT_MONO),
+    ], align=PP_ALIGN.CENTER, space_after=0)
 
-    card(s11, 0.65, 5.15, 12.03, 1.68, bg=CARD_SOFT, border=ORANGE, top_accent=ORANGE)
-    txt(s11, 0.90, 5.34, 11.5, 1.35, [
-        ("LIVE DEMO  →  http://localhost:8501  (Tab 6: Live AI Digital Twin)", 20, ORANGE, True, FONT_UI),
-        ("Watch cylinders get machined one by one, see tool wear climb past 0.65, and watch the AI rescue part N+1 in real time!", 14, WHITE, False, FONT_UI),
-        ("Code & Paper: https://github.com/ayush9085/ML-PBL", 12, CYAN, True, FONT_MONO),
-    ], align=PP_ALIGN.CENTER, spacing=1.30, space_after=4)
+    # Right: Final Takeaway Card + Links
+    card(s15, 8.18, 1.50, 4.55, 3.65, bg=CARD_BG, border=GREEN, top_accent=GREEN)
+    txt(s15, 8.40, 1.72, 4.10, 0.36, [("CORE CONCLUSION", 10.5, GREEN, True, FONT_MONO)])
+    rich(s15, 8.40, 2.18, 4.10, 2.75, [
+        [("The goal is not merely to predict defective parts.\n", 15, WHITE, True, FONT_UI)],
+        [("It is to build an ML system that ", 13.5, SLATE, False, FONT_UI),
+         ("knows when it is uncertain", 13.5, PURPLE, True, FONT_UI),
+         (", understands ", 13.5, SLATE, False, FONT_UI),
+         ("which controls are actionable", 13.5, ORANGE, True, FONT_UI),
+         (", and uses those insights to ", 13.5, SLATE, False, FONT_UI),
+         ("improve the next simulated manufacturing cycle.", 13.5, GREEN, True, FONT_UI)],
+    ], spacing=1.28, space_after=10)
+
+    card(s15, 8.18, 5.32, 4.55, 1.56, bg=CARD_ALT, border=CYAN)
+    txt(s15, 8.40, 5.48, 4.10, 1.25, [
+        ("PROJECT & DEMO LINKS", 10, CYAN, True, FONT_MONO),
+        ("• Live SCADA App:  http://localhost:8501", 11.5, WHITE, True, FONT_UI),
+        ("• GitHub Repo:  github.com/ayush9085/ML-PBL", 11.5, CYAN, True, FONT_UI),
+        ("• Author:  Ayush Pandey (ML PBL)", 11, SLATE, False, FONT_UI),
+    ], spacing=1.25, space_after=3)
 
     prs.save(str(OUT_PPTX))
-    print(f"Built clean 11-slide story deck: {OUT_PPTX}")
+    print(f"Built 15-slide engineering deck: {OUT_PPTX}")
 
 
 if __name__ == "__main__":
-    build()
+    build_deck()
