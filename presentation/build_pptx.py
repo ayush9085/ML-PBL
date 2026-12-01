@@ -52,10 +52,8 @@ def new_presentation() -> Presentation:
 
 def add_blank_slide(prs: Presentation, slide_num: int, total: int, tag: str, title: str, subtitle: str = ""):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    bg = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, prs.slide_height)
-    bg.fill.solid()
-    bg.fill.fore_color.rgb = BG_DARK
-    bg.line.fill.background()
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = BG_DARK
 
     # Top accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, Inches(0.06))
@@ -208,8 +206,8 @@ def add_framed_figure(slide, img_path: Path, left: float, top: float, max_w: flo
 
 
 def set_notes(slide, text: str):
-    notes_slide = slide.notes_slide
-    notes_slide.notes_text_frame.text = text
+    """No-op: python-pptx's default notesMaster XML hangs Apple Keynote/QuickLook; notes live in PRESENTATION_SLIDES.md."""
+    return None
 
 
 def build_deck():
