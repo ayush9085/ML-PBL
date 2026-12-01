@@ -236,14 +236,14 @@ def build_deck():
     r.font.bold = True
     r.font.color.rgb = ORANGE
 
-    add_text_block(s1, 1.1, 1.72, 11.1, 1.5, [
-        ("Meet Cylinder #542:", 40, CYAN, True, FONT_MAIN),
-        ("How Causal AI & Conformal Math Stopped a CNC Machine from Making Scrap", 27, WHITE, True, FONT_MAIN),
+    add_text_block(s1, 1.1, 1.68, 11.1, 1.65, [
+        ("Meet Cylinder #542:", 38, CYAN, True, FONT_MAIN),
+        ("How Causal AI & Conformal Math Stopped a CNC Machine from Making Scrap", 25, WHITE, True, FONT_MAIN),
     ], line_spacing=1.12)
 
-    add_text_block(s1, 1.1, 3.35, 11.0, 0.9, [
-        ("Manufacturing Process Intelligence: An Uncertainty-Aware, Causally Informed ML Framework & Closed-Loop Digital Twin", 14.5, SLATE, False, FONT_MAIN),
-        ("Author: Ayush Pandey   |   Benchmark: TU Darmstadt CiP-DMD (847 Pneumatic Cylinders)   |   Live SCADA: Port 8501", 12, WHITE, True, FONT_MAIN),
+    add_text_block(s1, 1.1, 3.60, 11.0, 0.9, [
+        ("Manufacturing Process Intelligence: An Uncertainty-Aware, Causally Informed ML Framework & Closed-Loop Digital Twin", 13.5, SLATE, False, FONT_MAIN),
+        ("Author: Ayush Pandey   |   Benchmark: TU Darmstadt CiP-DMD (847 Pneumatic Cylinders)   |   Live SCADA: Port 8501", 11.5, WHITE, True, FONT_MAIN),
     ], line_spacing=1.35)
 
     # 4 Headline KPI Metric Tiles
@@ -255,8 +255,8 @@ def build_deck():
     ]
     for i, (lbl, val, sub, col) in enumerate(kpis):
         x = 1.1 + i * 2.82
-        add_card(s1, x, 4.55, 2.62, 1.65, fill_rgb=CARD_ALT, border_rgb=col, accent_top_rgb=col)
-        add_text_block(s1, x + 0.14, 4.72, 2.34, 1.35, [
+        add_card(s1, x, 4.72, 2.62, 1.55, fill_rgb=CARD_ALT, border_rgb=col, accent_top_rgb=col)
+        add_text_block(s1, x + 0.14, 4.86, 2.34, 1.30, [
             (lbl, 9.5, SLATE, True, FONT_MONO),
             (val, 26, col, True, FONT_MONO),
             (sub, 10, WHITE, False, FONT_MAIN),
