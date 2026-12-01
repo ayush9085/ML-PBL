@@ -329,24 +329,26 @@ def make_causal_dag_diagram():
 
 
 def make_cate_fresh_vs_worn_chart():
-    """Slide 10: Real Double ML CATE grouped cleanly by Tool Wear State."""
+    """Slide 10: Real Double ML CATE grouped cleanly by Tool Wear State (Mean & Median)."""
     df = CiPDataLoader().load_processed_data()
     cate = HeterogeneousCausalEstimator()
     df_c = cate.fit_dml_cate(df, treatment_col="milling_feed_rate", outcome_col="quality_score")
 
     bins = [
         ("Fresh Tool\n(W < 0.25)", df_c["tool_wear_index"] < 0.25, GREEN),
-        ("Moderate Wear\n(0.25 ≤ W ≤ 0.70)", (df_c["tool_wear_index"] >= 0.25) & (df_c["tool_wear_index"] <= 0.70), AMBER),
+        ("Moderate Wear\n(0.25 <= W <= 0.70)", (df_c["tool_wear_index"] >= 0.25) & (df_c["tool_wear_index"] <= 0.70), AMBER),
         ("Worn Tool\n(W > 0.70)", df_c["tool_wear_index"] > 0.70, RED),
     ]
-    labels, means, counts, cols = [], [], [], []
+    labels, means, medians, counts, cols = [], [], [], [], []
     for lbl, mask, col in bins:
+        vals = df_c.loc[mask, "estimated_CATE"]
         labels.append(lbl)
-        means.append(float(df_c.loc[mask, "estimated_CATE"].mean()))
+        means.append(float(vals.mean()))
+        medians.append(float(vals.median()))
         counts.append(int(mask.sum()))
         cols.append(col)
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.3), dpi=250)
+    fig, ax = plt.subplots(figsize=(6.4, 4.35), dpi=250)
     fig.patch.set_facecolor(BG)
     ax.set_facecolor(CARD)
     ax.grid(axis="y", color=BORDER, linestyle="--", alpha=0.5)
@@ -355,16 +357,23 @@ def make_cate_fresh_vs_worn_chart():
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
-    bars = ax.bar(labels, means, color=cols, width=0.50, zorder=3)
-    ax.set_ylim(min(means) - 0.22, max(means) + 0.16)
-    ax.set_ylabel("Mean CATE τ(x)  [Quality pts per +1 mm/min]", color=WHITE, fontsize=10, fontweight="bold")
-    ax.set_title("Double ML: Feed-Rate Effect Sharpens Under Tool Wear", color=WHITE, fontsize=11.5, fontweight="bold", pad=10)
+    x = np.arange(len(labels))
+    w = 0.34
+    b1 = ax.bar(x - w / 2, means, width=w, color=cols, alpha=0.92, label="Mean DML CATE", zorder=3)
+    b2 = ax.bar(x + w / 2, medians, width=w, color=CYAN, alpha=0.88, label="Median DML CATE (robust to 1/res_T)", zorder=3)
 
-    for b, val, n in zip(bars, means, counts):
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{l}\n(n={n})" for l, n in zip(labels, counts)], fontsize=9.5, fontweight="bold")
+    ax.set_ylim(min(means) - 0.22, max(means) + 0.16)
+    ax.set_ylabel("CATE τ(x)  [Quality pts per +1 mm/min]", color=WHITE, fontsize=10, fontweight="bold")
+    ax.set_title("Double ML Feed-Rate Effect Across Tool Wear Regimes", color=WHITE, fontsize=11.5, fontweight="bold", pad=10)
+    ax.legend(loc="lower left", facecolor=CARD_ALT, edgecolor=BORDER, labelcolor=WHITE, fontsize=8.5)
+
+    for b, val in list(zip(b1, means)) + list(zip(b2, medians)):
         va = "bottom" if val >= 0 else "top"
-        dy = 0.025 if val >= 0 else -0.025
-        ax.text(b.get_x() + b.get_width() / 2, val + dy, f"{val:+.4f}\n(n={n})",
-                ha="center", va=va, color=WHITE, fontsize=9.5, fontweight="bold")
+        dy = 0.020 if val >= 0 else -0.020
+        ax.text(b.get_x() + b.get_width() / 2, val + dy, f"{val:+.3f}",
+                ha="center", va=va, color=WHITE, fontsize=8.8, fontweight="bold")
 
     plt.tight_layout(pad=0.9)
     plt.savefig(ASSETS_DIR / "chart_cate_regimes.png", facecolor=BG, dpi=250)
