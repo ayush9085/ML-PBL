@@ -96,10 +96,10 @@ def add_slide_base(prs: Presentation, num: int, total: int, kicker: str,
             sr.font.color.rgb = SLATE
 
         # Footer
-        ftb = slide.shapes.add_textbox(Inches(0.60), Inches(7.12), Inches(9.5), Inches(0.25))
+        ftb = slide.shapes.add_textbox(Inches(0.60), Inches(7.12), Inches(10.5), Inches(0.25))
         fp = ftb.text_frame.paragraphs[0]
         fr = fp.add_run()
-        fr.text = "Manufacturing Process Intelligence  •  Ayush Pandey  •  Prediction -> UQ -> Causality -> Optimization -> Digital Twin"
+        fr.text = "Manufacturing Process Intelligence  •  Ayush Pandey & Dhruv Jha  •  Prediction -> UQ -> Causality -> Optimization -> Digital Twin"
         fr.font.name = FONT_UI
         fr.font.size = Pt(9.5)
         fr.font.color.rgb = MUTED
@@ -235,10 +235,11 @@ def build_deck():
     txt(s1, 0.90, 3.65, 6.25, 0.90, [
         ("From Quality Prediction to a Closed-Loop CNC Digital Twin", 19, ORANGE, True, FONT_UI),
     ], spacing=1.2)
-    txt(s1, 0.90, 4.95, 6.25, 1.05, [
-        ("Ayush Pandey", 15, WHITE, True, FONT_UI),
-        ("Dataset: Benchmark Modeled on TU Darmstadt CiP-DMD (847 Cylinders)", 11.5, SLATE, False, FONT_UI),
-    ], spacing=1.3)
+    txt(s1, 0.90, 4.78, 6.35, 1.30, [
+        ("Ayush Pandey & Dhruv Jha", 16.5, WHITE, True, FONT_UI),
+        ("Machine Learning PBL", 12, CYAN, True, FONT_UI),
+        ("Synthetic Causal Manufacturing Benchmark Inspired by TU Darmstadt CiP-DMD | N = 847", 10.5, SLATE, False, FONT_UI),
+    ], spacing=1.28, space_after=4)
 
     # ==========================================================================
     # SLIDE 2 — THE INDUSTRIAL PROBLEM
@@ -806,7 +807,7 @@ def build_deck():
         ("PROJECT & DEMO LINKS", 10, CYAN, True, FONT_MONO),
         ("• Live SCADA App:  http://localhost:8501", 11.5, WHITE, True, FONT_UI),
         ("• GitHub Repo:  github.com/ayush9085/ML-PBL", 11.5, CYAN, True, FONT_UI),
-        ("• Author:  Ayush Pandey (ML PBL)", 11, SLATE, False, FONT_UI),
+        ("• Authors:  Ayush Pandey & Dhruv Jha (ML PBL)", 11, SLATE, False, FONT_UI),
     ], spacing=1.25, space_after=3)
 
     prs.save(str(OUT_PPTX))

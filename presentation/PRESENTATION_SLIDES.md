@@ -1,7 +1,7 @@
 # Capstone Presentation & Defense Slide Deck
 ## Manufacturing Process Intelligence — An Uncertainty-Aware, Causally Informed Machine Learning Framework for Discrete Manufacturing
 
-**Candidate:** Ayush Pandey  
+**Authors:** Ayush Pandey & Dhruv Jha  
 **Degree / Program:** Machine Learning Capstone (PBL)  
 **Academic Year:** 2026  
 **Live System Demonstration:** `http://localhost:8501` (SCADA / HMI Industrial Dashboard)  
@@ -12,7 +12,7 @@
 ## Slide 1: Title & Overview
 - **Project Title:** Manufacturing Process Intelligence: An Uncertainty-Aware, Causally Informed Machine Learning Framework and Closed-Loop Digital Twin for Discrete Manufacturing
 - **Domain:** Smart Manufacturing / Cyber-Physical Systems / Industrial AI
-- **Author & Presenter:** Ayush Pandey
+- **Authors & Presenters:** Ayush Pandey & Dhruv Jha
 - **Problem Statement:** Modern discrete CNC manufacturing facilities generate vast sensor telemetry, but existing ML models act as passive, uncalibrated black boxes. They fail in three critical areas:
   1. *The Correlation Trap:* Conflating statistical correlations (e.g., cutting temperature) with actionable control levers (e.g., feed rate).
   2. *Lack of Uncertainty Certification:* Yielding overconfident point predictions without safety guarantees.
