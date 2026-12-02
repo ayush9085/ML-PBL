@@ -210,7 +210,7 @@ def place_image(slide, path: Path, x: float, y: float, max_w: float, max_h: floa
 
 def build_deck():
     prs = new_deck()
-    TOTAL = 15
+    TOTAL = 16
 
     # ==========================================================================
     # SLIDE 1 — TITLE (Minimal Hero Image + Dark Overlay)
@@ -773,11 +773,51 @@ def build_deck():
         ], spacing=1.14, space_after=2)
 
     # ==========================================================================
-    # SLIDE 15 — LIVE DEMO + FINAL TAKEAWAY
+    # SLIDE 15 — VERIFIED END-TO-END MODEL RESULTS SCREENSHOT
+    # ==========================================================================
+    s_res = add_slide_base(
+        prs, 15, TOTAL,
+        "15 / VERIFIED MODEL EXECUTION & PIPELINE RESULTS",
+        "End-to-End Pipeline Execution: Live Model Results Screenshot",
+        "Captured directly from executing verify_pipeline.py across all 5 intelligence modules on N = 847 parts.",
+        accent=CYAN,
+    )
+
+    place_image(
+        s_res, ASSET_DIR / "model_results_screenshot.png",
+        0.58, 1.52, 8.20, 5.20,
+        "Terminal Capture: python3 verify_pipeline.py — All 5 Modules Verified Successfully",
+        frame_bg=CARD_BG, frame_border=CYAN,
+    )
+
+    cards_res = [
+        ("MODEL BENCHMARK [2/5]",
+         "Random Forest R2 = 0.9658 (MAE 0.9768, RMSE 1.2540)\nSuper Learner R2 = 0.9657 | Linear R2 = 0.9650",
+         CYAN),
+        ("CONFORMAL UQ [3/5]",
+         "90% Target -> 88.82% Empirical Coverage\nFixed Split Interval Width: +/- 2.06 (4.1277 total)",
+         PURPLE),
+        ("DOWHY CAUSAL [4/5]",
+         "Feed Rate -> Quality ATE = -0.03215 pts/(mm/min)\nPlacebo Refutation p = 1.0 (robust identification)",
+         ORANGE),
+        ("CONSTRAINED OPTIMIZER [5/5]",
+         "Sample Recommendation: 86.54 -> 86.79 (+0.25 pts)\nFeed 192.29->196.0 | RPM 3213.7->3175.0 | Valid: True",
+         GREEN),
+    ]
+    for idx, (c_title, c_body, col) in enumerate(cards_res):
+        y = 1.52 + idx * 1.34
+        card(s_res, 8.98, y, 3.77, 1.22, bg=CARD_BG, border=BORDER_DIM, top_accent=col)
+        txt(s_res, 9.14, y + 0.12, 3.45, 1.02, [
+            (c_title, 10.2, col, True, FONT_MONO),
+            (c_body, 10.8, WHITE, False, FONT_UI),
+        ], spacing=1.18, space_after=3)
+
+    # ==========================================================================
+    # SLIDE 16 — LIVE DEMO + FINAL TAKEAWAY
     # ==========================================================================
     s15 = add_slide_base(
-        prs, 15, TOTAL,
-        "15 / LIVE STREAMLIT SCADA DEMO & CONCLUSION",
+        prs, 16, TOTAL,
+        "16 / LIVE STREAMLIT SCADA DEMO & CONCLUSION",
         "From Prediction to Closed-Loop Decision Intelligence",
         "Interactive 6-tab Streamlit HMI running locally on port 8501 (Live Digital Twin in Tab 6).",
         accent=GREEN,
@@ -819,7 +859,7 @@ def build_deck():
     ], spacing=1.25, space_after=3)
 
     prs.save(str(OUT_PPTX))
-    print(f"Built 15-slide engineering deck: {OUT_PPTX}")
+    print(f"Built 16-slide engineering deck: {OUT_PPTX}")
 
 
 if __name__ == "__main__":
